@@ -168,12 +168,27 @@ Toda foto que não é da clínica leva o selo "Imagem ilustrativa" (`fotos.ilust
 SVG próprio, traço de 1,8–2px ou preenchido, 16–22px: estrela, WhatsApp, mapa, relógio, seta, confirmação. Sem emoji.
 
 ### Página de venda (`/`)
-Mesmo sistema, com a cor do Agenda Local, verde-pinho `#2d5a50`, no lugar da cor da clínica. Componentes próprios:
-- **Celular com a demo ao vivo**: moldura escura de 300×620px, raio 44px, com `/exemplo` num iframe escalado de 390px para 280px. A dona testa a agenda dentro da página.
-- **Lista "Já funciona" / "Chegando"**: duas colunas de itens com linhas finas; os itens prontos têm o círculo cheio na cor da marca, e os que ainda vão chegar, só o contorno.
-- **Passos numerados** em círculo de contorno (a ordem importa: demonstração, ajuste, no ar).
-- **Perguntas** com `<details>` nativo e seta que gira.
-- **Bloco final** na cor da marca, com o botão invertido (fundo claro, texto na cor da marca).
+Mesmo sistema, com a cor do Agenda Local, verde-pinho `#2d5a50`, no lugar da cor da clínica, e um destaque quente: coral `#c4462c` (noite `#ff8f73`), só para destaques ("o dia todo", horários da história, itens "também fazemos", setas das perguntas). Verde-escuro `#1f403a` no bloco final; areia `#f1e4cf` no fundo vivo. Estilos em `src/pages/venda.css`.
+
+Componentes próprios:
+- **Demo que se usa sozinha**: celular de 300×620px com `/exemplo` num iframe escalado de 390px para 280px. Um cursor escolhe o dia e o horário, digita nome e telefone, aponta para Confirmar (sem enviar) e a notificação "Novo pedido de agendamento" cai no alto do celular. Repete enquanto o celular está na tela; para de vez quando o visitante toca, rola ou digita dentro dele.
+- **Fundo vivo**: três manchas desfocadas (verde, coral, areia) só atrás da abertura, vagando devagar e seguindo o mouse de leve.
+- **Faixa de segmentos**: faixa verde levemente inclinada com os tipos de negócio correndo; pausa no hover.
+- **"O que recebe"**: faixa branca com sombra ("Já funciona", 3 itens, check cheio verde) e, embaixo, bloco coral claro ("Também fazemos para você", 7 serviços em grade, check em contorno coral).
+- **História na rolagem**: no desktop, celular fixo à esquerda cuja tela troca (busca no Google, agenda, pedido no WhatsApp, lembrete com selo "Também fazemos") conforme o passo ativo à direita; no celular, cada passo traz a própria tela.
+- **Conta**: faixa verde de ponta a ponta com "R$ 600" grande em `#ffd9a8`, contando de 0 ao entrar na tela.
+- **Bloco final** verde-escuro com brilho coral e botão branco.
+
+Movimento: entrada da abertura em sequência (linhas do título, subtítulo, botão, celular), curva `cubic-bezier(0.16, 1, 0.3, 1)`. Com "reduzir movimento" ligado: sem demo automática, sem manchas, faixa parada, contador já no valor final.
+
+Regras que vieram da crítica de 2026-11-30:
+- **Demo**: roda no máximo 2 voltas e para. Abaixo de 1040px o celular não recebe toques (a página rola por cima) até o visitante tocar em "Testar você mesmo"; "Ver a demonstração de novo" reinicia. A notificação é só visual (`aria-hidden`), para o leitor de tela não repetir a cada volta. Cliques automáticos não movem o foco (`isTrusted`).
+- **Pausar animações**: botão logo abaixo da faixa; pausa a faixa, as manchas e a demo.
+- **Botão único**: "Pedir minha demonstração no WhatsApp", com o ícone do WhatsApp, no topo, na conta ("Quero parar de perder horário") e no fim; barra fixa no rodapé do celular entre a abertura e o bloco final.
+- **Quem atende**: foto do Victor (`public/fotos/victor.jpg`) ao lado do botão do topo e no bloco final.
+- **Também fazemos**: 4 itens em 2 colunas, nota "Sob medida, combinado na conversa" e o resto numa linha "E mais".
+- **Foco** sobre fundos da marca em `#ffd9a8`; texto coral pequeno em `--coral-texto` `#a8371f`.
+- **Número do WhatsApp**: o build falha no deploy (Vercel, Netlify, CI) sem `VITE_WHATSAPP_VENDA`; no computador só avisa.
 
 ## Do's and Don'ts
 

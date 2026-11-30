@@ -72,10 +72,11 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
     : []
   const rotulo = dia ? rotuloDia(dia, agora) : ''
 
-  function escolherHora(h: string) {
+  function escolherHora(h: string, deVerdade: boolean) {
     setHora(h)
     setEnviado(false)
-    requestAnimationFrame(() => nomeRef.current?.focus({ preventScroll: true }))
+    // a demo automática da página de venda clica por script: não rouba o foco de quem está na página
+    if (deVerdade) requestAnimationFrame(() => nomeRef.current?.focus({ preventScroll: true }))
   }
 
   function enviar(e: FormEvent) {
@@ -138,7 +139,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
         {horarios.length > 0 ? (
           <div className="horarios">
             {horarios.map((h) => (
-              <button key={h} type="button" className="horario" aria-pressed={h === hora} onClick={() => escolherHora(h)}>{h}</button>
+              <button key={h} type="button" className="horario" aria-pressed={h === hora} onClick={(e) => escolherHora(h, e.nativeEvent.isTrusted)}>{h}</button>
             ))}
           </div>
         ) : (
@@ -229,7 +230,10 @@ export default function Demo() {
       <main id="inicio">
         <section className="abertura" aria-labelledby="t-chamada">
           <div className="foto-topo">
-            {cliente.fotos?.topo && <img src={cliente.fotos.topo} alt="" fetchPriority="high" />}
+            {cliente.fotos?.topo && (
+              <img src={cliente.fotos.topo} srcSet={cliente.fotos.topoPequena ? `${cliente.fotos.topoPequena} 800w, ${cliente.fotos.topo} 1600w` : undefined}
+                sizes="(min-width: 1040px) 1200px, 100vw" alt="" fetchPriority="high" />
+            )}
             <div className="abertura-texto">
               <p className="categoria">{cliente.categoria} · {cliente.cidade}</p>
               <h1 id="t-chamada">{cliente.chamada ?? `${cliente.categoria} em ${cliente.cidade}`}</h1>
@@ -264,7 +268,7 @@ export default function Demo() {
         <section className="clinica" id="clinica" aria-labelledby="t-clinica">
           {cliente.fotos?.ambiente && (
             <figure>
-              <img src={cliente.fotos.ambiente} alt="" loading="lazy" />
+              <img src={cliente.fotos.ambientePequena ?? cliente.fotos.ambiente} alt="" loading="lazy" />
               {cliente.fotos.ilustrativas && <figcaption>Imagem ilustrativa</figcaption>}
             </figure>
           )}

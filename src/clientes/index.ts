@@ -31,7 +31,7 @@ export type Cliente = {
   servicos: Servico[]
   corPrimaria: string
   /** Caminhos em /public. `ilustrativas: true` marca que não são fotos da clínica. */
-  fotos?: { topo?: string; ambiente?: string; ilustrativas?: boolean }
+  fotos?: { topo?: string; topoPequena?: string; ambiente?: string; ambientePequena?: string; ilustrativas?: boolean }
 }
 
 // Cada cliente é um JSON nesta pasta. Novo cliente = novo arquivo, sem código novo.

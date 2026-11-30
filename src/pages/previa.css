@@ -1,0 +1,42 @@
+/* Prévia em aparelhos (rota /previa, só em desenvolvimento). */
+.previa { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #e9e6e2; color: #1c1714; }
+@media (prefers-color-scheme: dark) { .previa { background: #1b1917; color: #f2ede9; } }
+
+.previa-barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 20px;
+  background: color-mix(in oklab, var(--superficie) 90%, transparent); border-bottom: 1px solid var(--linha);
+  font-size: 0.875rem;
+}
+.previa-barra label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--suave); }
+.previa-barra select {
+  min-height: 36px; padding: 4px 32px 4px 10px; border-radius: 10px; border: 1px solid var(--linha);
+  background-color: var(--fundo); font-size: 0.875rem; width: auto;
+}
+.previa-barra button, .previa-barra a {
+  min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linha); background: var(--superficie);
+  font-weight: 700; font-size: 0.875rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+}
+.previa-barra button:hover, .previa-barra a:hover { border-color: var(--tinta); }
+.previa-info { margin-left: auto; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+.previa-palco { display: grid; place-items: center; padding: 24px; overflow: auto; }
+.previa-escala { position: relative; }
+
+.aparelho {
+  position: absolute; top: 0; left: 0; transform-origin: top left;
+  width: calc(var(--w) + var(--moldura) * 2); height: calc(var(--h) + var(--moldura) * 2);
+  padding: var(--moldura); border-radius: calc(var(--raio) + var(--moldura));
+  background: linear-gradient(145deg, #3a3633, #121010 40%, #2a2724);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55), inset 0 0 0 2px #4a4541, inset 0 0 0 4px #111;
+}
+.ap-tela { position: relative; width: var(--w); height: var(--h); border-radius: var(--raio); overflow: hidden; background: #fff; }
+.ap-tela iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* iPhone com ilha dinâmica: a barra de status ocupa o topo, como no aparelho */
+.aparelho[data-ilha="true"] .ap-tela iframe { height: calc(100% - 54px); margin-top: 54px; }
+.status {
+  position: absolute; inset: 0 0 auto; height: 54px; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 6px 30px 0; font: 600 16px/1 system-ui, -apple-system, sans-serif; color: #000; background: #fff;
+}
+.status .ilha { width: 124px; height: 36px; border-radius: 999px; background: #000; }
+.status .icones { justify-self: end; font-size: 12px; letter-spacing: 1px; }

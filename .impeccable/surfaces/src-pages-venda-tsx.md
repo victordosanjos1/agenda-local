@@ -20,5 +20,5 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Regras
 - Sem preço até a validação; "Quanto custa?" leva para a conversa.
-- Lembrete, avaliação e relatório aparecem como "Chegando nos próximos meses" até existirem no código.
+- Lembrete, avaliação, relatório, perfil do Google, domínio próprio, link na bio e tabela de preços aparecem como "Também fazemos para você" (serviços que o Victor confirmou que entrega; prazo combinado na conversa). Só o que está no código aparece como "Já funciona".
 - Número de WhatsApp em VITE_WHATSAPP_VENDA (.env.local).

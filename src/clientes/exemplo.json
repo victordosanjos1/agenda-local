@@ -19,5 +19,5 @@
     { "nome": "Design de sobrancelhas", "duracaoMin": 30, "descricao": "Desenho e acabamento conforme o seu rosto." }
   ],
   "corPrimaria": "#7a5a4d",
-  "fotos": { "topo": "/fotos/limpeza-de-pele.jpg", "ambiente": "/fotos/atendimento-facial.jpg", "ilustrativas": true }
+  "fotos": { "topo": "/fotos/limpeza-de-pele.jpg", "topoPequena": "/fotos/limpeza-de-pele-800.jpg", "ambiente": "/fotos/atendimento-facial.jpg", "ambientePequena": "/fotos/atendimento-facial-800.jpg", "ilustrativas": true }
 }
