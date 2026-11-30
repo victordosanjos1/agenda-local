@@ -1,16 +1,23 @@
 {
   "slug": "exemplo",
-  "nome": "Barbearia Exemplo",
-  "categoria": "Barbearia",
-  "endereco": "Rua Fictícia, 100 - Joinville/SC",
+  "nome": "Clínica Exemplo Estética e Bem-estar",
+  "nomeCurto": "Clínica Exemplo",
+  "categoria": "Clínica de estética",
+  "chamada": "Cuidado com a pele e o corpo, no seu horário",
+  "sobre": "Clínica fictícia usada para demonstração do modelo. Troque este texto por fatos confirmados com a dona: tempo de mercado, equipe, formação.",
+  "endereco": "Rua Fictícia, 100 - Centro",
+  "cidade": "Joinville",
   "whatsapp": "5547900000000",
   "notaGoogle": 4.9,
   "avaliacoes": 120,
-  "expediente": { "abre": "09:00", "fecha": "19:00" },
+  "expediente": { "abre": "09:00", "fecha": "18:00" },
+  "diasSemana": [1, 2, 3, 4, 5, 6],
   "servicos": [
-    { "nome": "Corte", "duracaoMin": 30 },
-    { "nome": "Barba", "duracaoMin": 30 },
-    { "nome": "Corte e barba", "duracaoMin": 60 }
+    { "nome": "Limpeza de pele", "duracaoMin": 60, "descricao": "Higienização profunda, extração e hidratação." },
+    { "nome": "Drenagem linfática", "duracaoMin": 60, "descricao": "Massagem com movimentos leves e ritmados." },
+    { "nome": "Massagem relaxante", "duracaoMin": 60, "descricao": "Para aliviar a tensão do dia a dia." },
+    { "nome": "Design de sobrancelhas", "duracaoMin": 30, "descricao": "Desenho e acabamento conforme o seu rosto." }
   ],
-  "corPrimaria": "#2f6f4f"
+  "corPrimaria": "#7a5a4d",
+  "fotos": { "topo": "/fotos/limpeza-de-pele.jpg", "ambiente": "/fotos/atendimento-facial.jpg", "ilustrativas": true }
 }

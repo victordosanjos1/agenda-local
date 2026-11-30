@@ -1,0 +1,4 @@
+Fotos ilustrativas do banco Pexels (licença Pexels, uso livre, sem atribuição obrigatória).
+- limpeza-de-pele.jpg: https://www.pexels.com/photo/3985360/
+- atendimento-facial.jpg: https://www.pexels.com/photo/6663571/
+Troque pelas fotos reais da clínica no campo "fotos" do JSON.

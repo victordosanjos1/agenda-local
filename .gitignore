@@ -27,3 +27,8 @@ src/clientes/*.json
 *.njsproj
 *.sln
 *.sw?
+
+# Material de trabalho local (comps, capturas de sites de terceiros, ferramentas)
+.impeccable/build/
+.impeccable/reference/
+.omc/

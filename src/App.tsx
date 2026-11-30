@@ -1,22 +1,9 @@
-import { createBrowserRouter, Link, RouterProvider } from 'react-router'
-import { clientes } from './clientes'
+import { createBrowserRouter, RouterProvider } from 'react-router'
 import Demo from './pages/Demo'
-
-function Inicio() {
-  return (
-    <main className="pagina">
-      <h1>Demonstrações</h1>
-      <ul>
-        {clientes.map((c) => (
-          <li key={c.slug}><Link to={`/${c.slug}`}>{c.nome}</Link></li>
-        ))}
-      </ul>
-    </main>
-  )
-}
+import Venda from './pages/Venda'
 
 const router = createBrowserRouter([
-  { path: '/', element: <Inicio /> },
+  { path: '/', element: <Venda /> },
   { path: '/:slug', element: <Demo /> },
 ])
 

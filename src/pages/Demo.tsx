@@ -1,88 +1,304 @@
-import { useState, type CSSProperties } from 'react'
-import { useParams } from 'react-router'
-import { buscarCliente } from '../clientes'
-import { gerarHorarios } from '../lib/horarios'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { Link, useParams } from 'react-router'
+import { buscarCliente, type Cliente } from '../clientes'
+import {
+  DIAS_PADRAO,
+  horaCurta,
+  corDeTexto,
+  formatarTelefone,
+  horariosDoDia,
+  mensagemAgendamento,
+  proximosDiasAbertos,
+  rotuloDia,
+  situacaoAgora,
+  telefoneValido,
+} from '../lib/agenda'
 
-function proximosDias(qtd: number): Date[] {
-  const hoje = new Date()
-  return Array.from({ length: qtd }, (_, i) => {
-    const d = new Date(hoje)
-    d.setDate(hoje.getDate() + i)
-    return d
-  })
+const nomesDiaLongo = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
+
+function Icone({ nome }: { nome: 'estrela' | 'whats' | 'mapa' | 'relogio' | 'seta' | 'ok' }) {
+  const p = { width: 20, height: 20, viewBox: '0 0 24 24', 'aria-hidden': true as const, focusable: false as const }
+  switch (nome) {
+    case 'estrela':
+      return <svg {...p} fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
+    case 'whats':
+      return <svg {...p} fill="currentColor"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.2z" /></svg>
+    case 'mapa':
+      return <svg {...p} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>
+    case 'relogio':
+      return <svg {...p} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+    case 'seta':
+      return <svg {...p} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    case 'ok':
+      return <svg {...p} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+  }
 }
 
-const fmtDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
+function linkWhats(cliente: Cliente, texto = '') {
+  return `https://wa.me/${cliente.whatsapp}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`
+}
+
+function textoDias(dias: number[]): string {
+  const ord = [...dias].sort()
+  const seguidos = ord.every((d, i) => i === 0 || d === ord[i - 1] + 1)
+  if (seguidos && ord.length > 2) return `${nomesDiaLongo[ord[0]]} a ${nomesDiaLongo[ord[ord.length - 1]]}`
+  return ord.map((d) => nomesDiaLongo[d]).join(', ')
+}
+
+function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
+  cliente: Cliente
+  servicoIdx: number
+  setServicoIdx: (i: number) => void
+}) {
+  const [agora] = useState(() => new Date())
+  const diasSemana = cliente.diasSemana ?? DIAS_PADRAO
+  const dias = useMemo(() => proximosDiasAbertos(7, diasSemana, agora), [diasSemana, agora])
+  const [diaIdx, setDiaIdx] = useState(0)
+  // a hora escolhida vale só para o tratamento em que foi escolhida
+  const [escolha, setEscolha] = useState<{ servico: number; hora: string } | null>(null)
+  const [nome, setNome] = useState('')
+  const [telefone, setTelefone] = useState('')
+  const [aceita, setAceita] = useState(false)
+  const [erros, setErros] = useState<{ nome?: string; telefone?: string }>({})
+  const [enviado, setEnviado] = useState(false)
+  const nomeRef = useRef<HTMLInputElement>(null)
+
+  const servico = cliente.servicos[servicoIdx]
+  const hora = escolha?.servico === servicoIdx ? escolha.hora : null
+  const setHora = (h: string | null) => setEscolha(h ? { servico: servicoIdx, hora: h } : null)
+  const dia = dias[diaIdx]
+  const horarios = dia
+    ? horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin, dia, agora)
+    : []
+  const rotulo = dia ? rotuloDia(dia, agora) : ''
+
+  function escolherHora(h: string) {
+    setHora(h)
+    setEnviado(false)
+    requestAnimationFrame(() => nomeRef.current?.focus({ preventScroll: true }))
+  }
+
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    const novos: typeof erros = {}
+    if (nome.trim().length < 2) novos.nome = 'Escreva seu nome para a clínica saber quem vem.'
+    if (!telefoneValido(telefone)) novos.telefone = 'Confira o número: DDD e celular, como (47) 99999-1234.'
+    setErros(novos)
+    if (Object.keys(novos).length || !hora) return
+    const texto = mensagemAgendamento({ nome: nome.trim(), telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita })
+    window.open(linkWhats(cliente, texto), '_blank', 'noopener')
+    setEnviado(true)
+  }
+
+  if (enviado && hora) {
+    return (
+      <div className="agenda" id="agendar">
+        <div className="agenda-feito" role="status">
+          <span className="feito-icone"><Icone nome="ok" /></span>
+          <h2>Pedido enviado</h2>
+          <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}. A {cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.</p>
+          <p className="suave">Se o WhatsApp não abriu, <a href={linkWhats(cliente, mensagemAgendamento({ nome, telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita }))} target="_blank" rel="noreferrer">toque aqui</a>.</p>
+          <button type="button" className="botao-texto" onClick={() => { setEnviado(false); setHora(null) }}>Agendar outro horário</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <form className="agenda" id="agendar" onSubmit={enviar} noValidate aria-labelledby="t-agendar">
+      <h2 id="t-agendar">Agende seu horário</h2>
+
+      <label className="campo">
+        <span className="rotulo">Tratamento</span>
+        <select value={servicoIdx} onChange={(e) => setServicoIdx(Number(e.target.value))}>
+          {cliente.servicos.map((s, i) => (
+            <option key={s.nome} value={i}>{s.nome} · {s.duracaoMin} min</option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="campo">
+        <legend className="rotulo">Dia</legend>
+        <div className="dias">
+          {dias.map((d, i) => {
+            const r = rotuloDia(d, agora)
+            const [linha1, linha2] = r.includes(' ') ? r.split(' ') : [r, `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`]
+            return (
+              <button key={d.toDateString()} type="button" className="dia" aria-pressed={i === diaIdx}
+                onClick={() => { setDiaIdx(i); setHora(null) }}>
+                <span>{linha1}</span><small>{linha2}</small>
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="campo">
+        <legend className="rotulo">Horário</legend>
+        {horarios.length > 0 ? (
+          <div className="horarios">
+            {horarios.map((h) => (
+              <button key={h} type="button" className="horario" aria-pressed={h === hora} onClick={() => escolherHora(h)}>{h}</button>
+            ))}
+          </div>
+        ) : (
+          <p className="vazio">
+            Sem horários livres {rotulo === 'Hoje' ? 'hoje' : 'neste dia'}.{' '}
+            {diaIdx + 1 < dias.length && (
+              <button type="button" className="botao-texto" onClick={() => setDiaIdx(diaIdx + 1)}>Ver {rotuloDia(dias[diaIdx + 1], agora).toLowerCase()}</button>
+            )}
+          </p>
+        )}
+      </fieldset>
+
+      <div className="ficha" data-aberta={hora ? 'sim' : 'nao'} inert={!hora}>
+        <div className="ficha-dentro">
+          <label className="campo">
+            <span className="rotulo">Seu nome</span>
+            <input ref={nomeRef} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name"
+              aria-invalid={!!erros.nome} aria-describedby={erros.nome ? 'erro-nome' : undefined} />
+            {erros.nome && <span className="erro" id="erro-nome">{erros.nome}</span>}
+          </label>
+          <label className="campo">
+            <span className="rotulo">WhatsApp</span>
+            <input value={telefone} onChange={(e) => setTelefone(formatarTelefone(e.target.value))} inputMode="tel" autoComplete="tel-national"
+              placeholder="(47) 99999-1234" aria-invalid={!!erros.telefone} aria-describedby={erros.telefone ? 'erro-tel' : undefined} />
+            {erros.telefone && <span className="erro" id="erro-tel">{erros.telefone}</span>}
+          </label>
+          <label className="aceite">
+            <input type="checkbox" checked={aceita} onChange={(e) => setAceita(e.target.checked)} />
+            <span>Quero receber lembrete do horário e pedido de avaliação pelo WhatsApp.</span>
+          </label>
+          <button type="submit" className="botao-principal">
+            <Icone nome="whats" />
+            Confirmar {servico.nome.toLowerCase()} · {rotulo === 'Hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo}, {hora ?? ''}
+          </button>
+        </div>
+      </div>
+    </form>
+  )
+}
 
 export default function Demo() {
   const { slug = '' } = useParams()
   const cliente = buscarCliente(slug)
   const [servicoIdx, setServicoIdx] = useState(0)
-  const [dia, setDia] = useState<Date | null>(null)
-  const [hora, setHora] = useState<string | null>(null)
+  const [agora] = useState(() => new Date())
 
-  if (!cliente) return <main className="pagina"><h1>Cliente não encontrado</h1></main>
+  useEffect(() => {
+    if (cliente) document.title = `${cliente.nomeCurto ?? cliente.nome} · Agende online`
+  }, [cliente])
 
-  const servico = cliente.servicos[servicoIdx]
-  // shortcut: sem backend, todos os horários aparecem livres; ligar ao Supabase quando houver agendamentos reais
-  const horarios = gerarHorarios(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin)
+  if (!cliente) {
+    return (
+      <main className="nao-encontrada">
+        <h1>Clínica não encontrada</h1>
+        <p>Confira o endereço da página. <Link to="/">Ver demonstrações</Link></p>
+      </main>
+    )
+  }
 
-  const texto = dia && hora
-    ? `Olá! Quero agendar ${servico.nome} em ${fmtDia.format(dia)} às ${hora}.`
-    : ''
-  const linkConfirmar = `https://wa.me/${cliente.whatsapp}?text=${encodeURIComponent(texto)}`
+  const diasSemana = cliente.diasSemana ?? DIAS_PADRAO
+  const status = situacaoAgora(cliente.expediente, diasSemana, agora)
+  const nomeCurto = cliente.nomeCurto ?? cliente.nome
+  const estilo = { '--marca': cliente.corPrimaria, '--marca-texto': corDeTexto(cliente.corPrimaria) } as CSSProperties
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${cliente.nome}, ${cliente.endereco}, ${cliente.cidade}`)}`
+  const nota = cliente.notaGoogle && cliente.avaliacoes
+    ? `${cliente.notaGoogle.toFixed(1).replace('.', ',')} · ${cliente.avaliacoes} avaliações no Google`
+    : null
+
+  function agendar(i: number) {
+    setServicoIdx(i)
+    document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
-    <main className="pagina" style={{ '--cor': cliente.corPrimaria } as CSSProperties}>
-      <header>
-        <p className="categoria">{cliente.categoria}</p>
-        <h1>{cliente.nome}</h1>
-        {cliente.notaGoogle && (
-          <p className="nota">★ {cliente.notaGoogle.toFixed(1).replace('.', ',')} no Google · {cliente.avaliacoes} avaliações</p>
-        )}
-        <p className="endereco">{cliente.endereco}</p>
+    <div className="site" style={estilo}>
+      <header className="topo">
+        <a className="marca" href="#inicio">{nomeCurto}</a>
+        <nav aria-label="Seções">
+          <a href="#tratamentos">Tratamentos</a>
+          <a href="#clinica">A clínica</a>
+          <a href="#onde">Onde estamos</a>
+        </nav>
+        <a className="botao-whats" href={linkWhats(cliente)} target="_blank" rel="noreferrer">
+          <Icone nome="whats" /><span>WhatsApp</span>
+        </a>
       </header>
 
-      <section aria-labelledby="t-servico">
-        <h2 id="t-servico">1. Escolha o serviço</h2>
-        <div className="opcoes">
-          {cliente.servicos.map((s, i) => (
-            <button key={s.nome} aria-pressed={i === servicoIdx}
-              onClick={() => { setServicoIdx(i); setHora(null) }}>
-              {s.nome} <small>{s.duracaoMin} min</small>
-            </button>
-          ))}
-        </div>
-      </section>
+      <main id="inicio">
+        <section className="abertura" aria-labelledby="t-chamada">
+          <div className="foto-topo">
+            {cliente.fotos?.topo && <img src={cliente.fotos.topo} alt="" fetchPriority="high" />}
+            <div className="abertura-texto">
+              <p className="categoria">{cliente.categoria} · {cliente.cidade}</p>
+              <h1 id="t-chamada">{cliente.chamada ?? `${cliente.categoria} em ${cliente.cidade}`}</h1>
+              <ul className="selos">
+                {nota && <li><Icone nome="estrela" />{nota}</li>}
+                <li data-aberto={status.aberto ? 'sim' : 'nao'}><span className="ponto" aria-hidden="true" />{status.texto}</li>
+              </ul>
+            </div>
+            {cliente.fotos?.ilustrativas && <span className="ilustrativa">Imagem ilustrativa</span>}
+          </div>
+          <Agendamento cliente={cliente} servicoIdx={servicoIdx} setServicoIdx={setServicoIdx} />
+        </section>
 
-      <section aria-labelledby="t-dia">
-        <h2 id="t-dia">2. Escolha o dia</h2>
-        <div className="opcoes">
-          {proximosDias(7).map((d) => (
-            <button key={d.toDateString()} aria-pressed={dia?.toDateString() === d.toDateString()}
-              onClick={() => { setDia(d); setHora(null) }}>
-              {fmtDia.format(d)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {dia && (
-        <section aria-labelledby="t-hora">
-          <h2 id="t-hora">3. Escolha o horário</h2>
-          <div className="opcoes">
-            {horarios.map((h) => (
-              <button key={h} aria-pressed={h === hora} onClick={() => setHora(h)}>{h}</button>
+        <section className="tratamentos" id="tratamentos" aria-labelledby="t-trat">
+          <h2 id="t-trat">Tratamentos</h2>
+          <ul>
+            {cliente.servicos.map((s, i) => (
+              <li key={s.nome}>
+                <div>
+                  <h3>{s.nome}</h3>
+                  {s.descricao && <p>{s.descricao}</p>}
+                </div>
+                <span className="duracao"><Icone nome="relogio" />{s.duracaoMin} min</span>
+                <button type="button" className="botao-linha" onClick={() => agendar(i)}>
+                  Agendar<span className="sr"> {s.nome}</span><Icone nome="seta" />
+                </button>
+              </li>
             ))}
+          </ul>
+        </section>
+
+        <section className="clinica" id="clinica" aria-labelledby="t-clinica">
+          {cliente.fotos?.ambiente && (
+            <figure>
+              <img src={cliente.fotos.ambiente} alt="" loading="lazy" />
+              {cliente.fotos.ilustrativas && <figcaption>Imagem ilustrativa</figcaption>}
+            </figure>
+          )}
+          <div>
+            <h2 id="t-clinica">{cliente.nome}</h2>
+            {cliente.sobre && <p className="sobre">{cliente.sobre}</p>}
+            {nota && (
+              <p className="nota-grande">
+                <span className="estrelas" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <Icone key={i} nome="estrela" />)}</span>
+                {nota}
+              </p>
+            )}
+            <a className="botao-principal largo-auto" href="#agendar">Agendar agora</a>
           </div>
         </section>
-      )}
 
-      {hora && (
-        <a className="confirmar" href={linkConfirmar} target="_blank" rel="noreferrer">
-          Confirmar {servico.nome} às {hora}
-        </a>
-      )}
-    </main>
+        <section className="onde" id="onde" aria-labelledby="t-onde">
+          <h2 id="t-onde">Onde estamos</h2>
+          <dl>
+            <div><dt><Icone nome="mapa" />Endereço</dt><dd>{cliente.endereco}, {cliente.cidade}</dd></div>
+            <div><dt><Icone nome="relogio" />Horário</dt><dd>De {textoDias(diasSemana)}, das {horaCurta(cliente.expediente.abre)} às {horaCurta(cliente.expediente.fecha)}</dd></div>
+            <div><dt><Icone nome="whats" />WhatsApp</dt><dd>{formatarTelefone(cliente.whatsapp.replace(/^55/, ''))}</dd></div>
+          </dl>
+          <div className="onde-acoes">
+            <a className="botao-secundario" href={mapa} target="_blank" rel="noreferrer"><Icone nome="mapa" />Como chegar</a>
+            <a className="botao-secundario" href={linkWhats(cliente)} target="_blank" rel="noreferrer"><Icone nome="whats" />Chamar no WhatsApp</a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="rodape">
+        <p>{cliente.nome} · {cliente.cidade}</p>
+        <p className="assinatura">Agenda online por Agenda Local</p>
+      </footer>
+    </div>
   )
 }

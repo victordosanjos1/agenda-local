@@ -2,22 +2,36 @@ export type Servico = {
   nome: string
   duracaoMin: number
   preco?: number
+  /** Uma frase do que é o tratamento, sem promessa de resultado. */
+  descricao?: string
 }
 
 export type Cliente = {
   slug: string
   nome: string
+  /** Nome curto para o topo da página. Padrão: `nome`. */
+  nomeCurto?: string
   categoria: string
+  /** Título principal da página. Padrão: "<categoria> em <cidade>". */
+  chamada?: string
+  /** Um parágrafo sobre a clínica, com fatos confirmados pela dona. */
+  sobre?: string
   endereco: string
+  cidade: string
   /** Somente dígitos, com DDI e DDD. Ex.: 5547999999999 */
   whatsapp: string
+  instagram?: string
   notaGoogle?: number
   avaliacoes?: number
   /** Link direto para avaliar no Google (Perfil da Empresa > Pedir avaliações). */
   linkAvaliacao?: string
   expediente: { abre: string; fecha: string }
+  /** Dias abertos, 0 = domingo ... 6 = sábado. Padrão: segunda a sábado. */
+  diasSemana?: number[]
   servicos: Servico[]
   corPrimaria: string
+  /** Caminhos em /public. `ilustrativas: true` marca que não são fotos da clínica. */
+  fotos?: { topo?: string; ambiente?: string; ilustrativas?: boolean }
 }
 
 // Cada cliente é um JSON nesta pasta. Novo cliente = novo arquivo, sem código novo.
