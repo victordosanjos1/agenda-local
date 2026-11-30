@@ -2,6 +2,8 @@
 
 Site com agenda online para negócios que atendem com horário marcado: clínicas de estética, barbearias, salões, odontologia, manicure, fisioterapia. O cliente escolhe serviço, dia e horário pelo celular, a qualquer hora, e o pedido chega pronto no WhatsApp do negócio.
 
+**No ar: [agendalocaljoinville.vercel.app](https://agendalocaljoinville.vercel.app)**
+
 Não é um aplicativo para o dono configurar: é um pacote implantado. Cada negócio recebe o próprio site, montado a partir de um arquivo JSON, sem código novo.
 
 ![Página de venda do Agenda Local, com a demonstração funcionando dentro de um celular](docs/prints/pagina-de-venda.png)

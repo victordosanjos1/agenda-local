@@ -194,7 +194,7 @@ export default function Demo() {
     return (
       <main className="nao-encontrada">
         <h1>Clínica não encontrada</h1>
-        <p>Confira o endereço da página. <Link to="/">Ver demonstrações</Link></p>
+        <p>Confira o endereço da página. <Link to="/">Conhecer o Agenda Local</Link></p>
       </main>
     )
   }
