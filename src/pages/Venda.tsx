@@ -3,7 +3,7 @@ import { useEffect, type CSSProperties } from 'react'
 // Número do vendedor fica fora do git: defina VITE_WHATSAPP_VENDA no .env.local (só dígitos, com 55 e DDD).
 const whatsappVenda = import.meta.env.VITE_WHATSAPP_VENDA || '5547900000000'
 
-const msgDemo = 'Oi! Vi o Agenda Local e quero ver a demonstração com o nome da minha clínica.'
+const msgDemo = 'Oi! Vi o Agenda Local e quero ver a demonstração com o nome do meu negócio.'
 const linkDemo = `https://wa.me/${whatsappVenda}?text=${encodeURIComponent(msgDemo)}`
 
 function Seta() {
@@ -23,33 +23,34 @@ function Check() {
 }
 
 const hoje = [
-  { titulo: 'Site da clínica com agenda', texto: 'Nome, tratamentos, fotos, nota do Google e endereço numa página só, pronta para o link do Instagram e do Google.' },
-  { titulo: 'Horários livres na primeira tela', texto: 'A paciente escolhe tratamento, dia e horário pelo celular, a qualquer hora, sem esperar resposta.' },
-  { titulo: 'Pedido chega no seu WhatsApp', texto: 'Com nome, telefone, tratamento e horário já escritos. A recepção só confirma.' },
+  { titulo: 'Site do seu negócio com agenda', texto: 'Nome, serviços, fotos, nota do Google e endereço numa página só, pronta para o link do Instagram e do Google.' },
+  { titulo: 'Horários livres na primeira tela', texto: 'O cliente escolhe serviço, dia e horário pelo celular, a qualquer hora, sem esperar resposta.' },
+  { titulo: 'Pedido chega no seu WhatsApp', texto: 'Com nome, telefone, serviço e horário já escritos. Você ou a recepção só confirmam.' },
 ]
 
 const emBreve = [
   { titulo: 'Lembrete na véspera', texto: 'Mensagem automática pelo WhatsApp oficial para quem aceitou receber, para reduzir faltas.' },
-  { titulo: 'Pedido de avaliação no Google', texto: 'Depois do atendimento, um convite para avaliar, enviado a todas as pacientes atendidas.' },
+  { titulo: 'Pedido de avaliação no Google', texto: 'Depois do atendimento, um convite para avaliar, enviado a todos os clientes atendidos.' },
   { titulo: 'Relatório do mês', texto: 'Agendamentos, faltas e avaliações novas, com a estimativa em reais.' },
 ]
 
 const passos = [
-  { titulo: 'Você vê a sua clínica funcionando', texto: 'Montamos uma demonstração com o nome, os tratamentos e a nota da sua clínica, sem custo.' },
-  { titulo: 'A gente ajusta com você', texto: 'Tratamentos, durações, dias, horários, fotos e cor. Você não precisa mexer em nada.' },
+  { titulo: 'Você vê o seu negócio funcionando', texto: 'Montamos uma demonstração com o nome, os serviços e a nota do seu negócio, sem custo.' },
+  { titulo: 'A gente ajusta com você', texto: 'Serviços, durações, dias, horários, fotos e cor. Você não precisa mexer em nada.' },
   { titulo: 'O link vai para o ar', texto: 'Colocamos no perfil do Google e na bio do Instagram. A partir daí, a agenda fica aberta o dia todo.' },
 ]
 
 const perguntas = [
   { p: 'Preciso entender de tecnologia?', r: 'Não. A implantação é feita por nós: você manda as informações e recebe o site funcionando.' },
-  { p: 'Funciona com o WhatsApp que a clínica já usa?', r: 'Sim. O pedido de agendamento chega no número de WhatsApp que você já atende hoje.' },
-  { p: 'A paciente precisa baixar algum aplicativo?', r: 'Não. É uma página que abre no navegador do celular.' },
-  { p: 'Posso usar as fotos da minha clínica?', r: 'Deve. A demonstração usa imagens ilustrativas; no site final entram as fotos do seu espaço.' },
-  { p: 'Quanto custa?', r: 'Depende do tamanho da clínica e do que você precisa. Conversamos pelo WhatsApp depois que você vir a demonstração.' },
+  { p: 'Funciona com o WhatsApp que eu já uso?', r: 'Sim. O pedido de agendamento chega no número de WhatsApp que você já atende hoje.' },
+  { p: 'Meu cliente precisa baixar algum aplicativo?', r: 'Não. É uma página que abre no navegador do celular.' },
+  { p: 'Serve para o meu tipo de negócio?', r: 'Serve para quem atende com horário marcado: clínica de estética, barbearia, salão, odontologia, manicure, fisioterapia, estúdio de tatuagem. Cada negócio recebe o próprio site, com os próprios serviços.' },
+  { p: 'Posso usar as minhas fotos?', r: 'Deve. A demonstração usa imagens ilustrativas; no site final entram as fotos do seu espaço.' },
+  { p: 'Quanto custa?', r: 'Depende do tamanho do negócio e do que você precisa. Conversamos pelo WhatsApp depois que você vir a demonstração.' },
 ]
 
 export default function Venda() {
-  useEffect(() => { document.title = 'Agenda Local · Agenda online para clínicas de Joinville' }, [])
+  useEffect(() => { document.title = 'Agenda Local · Agenda online para negócios de Joinville' }, [])
 
   return (
     <div className="site venda" style={{ '--marca': '#2d5a50', '--marca-texto': '#ffffff' } as CSSProperties}>
@@ -66,16 +67,20 @@ export default function Venda() {
       <main id="inicio">
         <section className="venda-abertura" aria-labelledby="t-venda">
           <div className="venda-texto">
-            <h1 id="t-venda">Sua clínica com a agenda aberta o dia todo, sem a recepção parar.</h1>
+            <h1 id="t-venda">Seu negócio com a agenda aberta o dia todo, sem você parar o atendimento.</h1>
             <p className="venda-sub">
-              Site com agenda online para clínicas de Joinville. A paciente marca pelo celular, a qualquer hora,
-              e o pedido chega pronto no seu WhatsApp. A gente monta tudo; você só atende.
+              Site com agenda online para clínicas, barbearias, salões e todo negócio de Joinville que atende com
+              horário marcado. O cliente marca pelo celular, a qualquer hora, e o pedido chega pronto no seu WhatsApp.
+              A gente monta tudo; você só atende.
             </p>
             <div className="venda-acoes">
               <a className="botao-principal" href={linkDemo} target="_blank" rel="noreferrer">
-                Quero ver com o nome da minha clínica <Seta />
+                Quero ver com o nome do meu negócio <Seta />
               </a>
-              <p className="suave">Demonstração sem custo, montada para a sua clínica.</p>
+              <p className="suave">Demonstração sem custo, montada para o seu negócio.</p>
+              <ul className="segmentos" aria-label="Para quem é">
+                {['Clínica de estética', 'Barbearia', 'Salão de beleza', 'Odontologia', 'Manicure', 'Fisioterapia'].map((s) => <li key={s}>{s}</li>)}
+              </ul>
             </div>
           </div>
 
@@ -83,12 +88,12 @@ export default function Venda() {
             <div className="celular">
               <iframe src="/exemplo" title="Demonstração: site de uma clínica fictícia com agenda online" loading="lazy" />
             </div>
-            <figcaption>Experimente: esta é uma clínica fictícia de exemplo. Escolha um horário.</figcaption>
+            <figcaption>Experimente: exemplo de uma clínica fictícia. Para uma barbearia ou um salão, mudam o nome, os serviços, as fotos e a cor.</figcaption>
           </figure>
         </section>
 
         <section className="incluido" id="incluido" aria-labelledby="t-incluido">
-          <h2 id="t-incluido">O que a sua clínica recebe</h2>
+          <h2 id="t-incluido">O que o seu negócio recebe</h2>
           <div className="incluido-colunas">
             <div>
               <h3 className="faixa"><span className="faixa-ponto" data-tipo="ja" />Já funciona</h3>
@@ -112,10 +117,10 @@ export default function Venda() {
         <section className="conta" aria-labelledby="t-conta">
           <h2 id="t-conta">Horário vago é dinheiro que não volta</h2>
           <p className="conta-linha">
-            Uma paciente que desiste por semana, num tratamento de <strong>R$ 150</strong>,
-            são <strong className="conta-total">R$ 600 por mês</strong> que a clínica deixa de receber.
+            Um cliente que desiste por semana, num serviço de <strong>R$ 150</strong>,
+            são <strong className="conta-total">R$ 600 por mês</strong> que o negócio deixa de receber.
           </p>
-          <p className="suave">Conta de exemplo. Quem acha a clínica à noite e não consegue marcar na hora costuma marcar na próxima da lista.</p>
+          <p className="suave">Conta de exemplo. Quem acha o seu negócio à noite e não consegue marcar na hora costuma marcar no próximo da lista.</p>
         </section>
 
         <section className="como" id="como" aria-labelledby="t-como">
@@ -140,8 +145,8 @@ export default function Venda() {
         </section>
 
         <section className="venda-fim" aria-labelledby="t-fim">
-          <h2 id="t-fim">Veja a sua clínica funcionando antes de decidir</h2>
-          <p>Mande o nome da clínica no WhatsApp. A demonstração chega pronta, com os seus tratamentos e a sua nota do Google.</p>
+          <h2 id="t-fim">Veja o seu negócio funcionando antes de decidir</h2>
+          <p>Mande o nome do seu negócio no WhatsApp. A demonstração chega pronta, com os seus serviços e a sua nota do Google.</p>
           <a className="botao-principal" href={linkDemo} target="_blank" rel="noreferrer">Pedir minha demonstração <Seta /></a>
         </section>
       </main>
