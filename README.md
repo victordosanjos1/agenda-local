@@ -15,7 +15,7 @@ npm run build    # checa tipos e gera dist/
 
 ## Criar a demonstração de um lead
 
-1. Copie `src/clientes/jana-fantoni.json` para `src/clientes/<slug>.json`.
+1. Copie `src/clientes/exemplo.json` para `src/clientes/<slug>.json`. Esse arquivo fica só na sua máquina: o `.gitignore` impede que dados de leads reais vão para o repositório público.
 2. Troque nome, endereço, WhatsApp (só dígitos, com 55 e DDD), nota, serviços, expediente e cor.
 3. Rode `npm run dev` e abra `http://localhost:5173/<slug>`.
 

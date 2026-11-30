@@ -1,0 +1,16 @@
+{
+  "slug": "exemplo",
+  "nome": "Barbearia Exemplo",
+  "categoria": "Barbearia",
+  "endereco": "Rua Fictícia, 100 - Joinville/SC",
+  "whatsapp": "5547900000000",
+  "notaGoogle": 4.9,
+  "avaliacoes": 120,
+  "expediente": { "abre": "09:00", "fecha": "19:00" },
+  "servicos": [
+    { "nome": "Corte", "duracaoMin": 30 },
+    { "nome": "Barba", "duracaoMin": 30 },
+    { "nome": "Corte e barba", "duracaoMin": 60 }
+  ],
+  "corPrimaria": "#2f6f4f"
+}

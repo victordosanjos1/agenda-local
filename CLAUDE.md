@@ -10,6 +10,7 @@ Produto vendido a pequenos comércios de Joinville: agenda online, lembrete no W
 ## Convenções
 - Código, textos e nomes em português (`gerarHorarios`, `clientes`, `agendamentos`).
 - Um cliente = um JSON em `src/clientes/<slug>.json`. Não crie código por cliente.
+- Repositório público: só `exemplo.json` é versionado. JSON de lead real fica fora do git (já no `.gitignore`).
 - Lógica pura em `src/lib/` com teste ao lado (`*.test.ts`).
 - Textos de interface em pt-BR, mobile primeiro: o cliente final agenda pelo celular.
 
