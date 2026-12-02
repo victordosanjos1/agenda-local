@@ -456,13 +456,14 @@ const tambem = [
   { titulo: 'Relatório do mês', texto: 'Agendamentos, faltas e avaliações novas, com a estimativa em reais.' },
 ]
 
-const segmentos = ['Clínica de estética', 'Barbearia', 'Salão de beleza', 'Odontologia', 'Manicure', 'Fisioterapia', 'Estúdio de tatuagem', 'Design de sobrancelhas']
+const segmentos = ['Clínica de estética', 'Barbearia', 'Salão de beleza', 'Clínica odontológica', 'Manicure', 'Fisioterapia', 'Estúdio de tatuagem', 'Design de sobrancelhas']
 
 const perguntas = [
   { p: 'Preciso entender de tecnologia?', r: 'Não. A implantação é feita por nós: você manda as informações e recebe o site funcionando.' },
   { p: 'Funciona com o WhatsApp que eu já uso?', r: 'Sim. O pedido de agendamento chega no número de WhatsApp que você já atende hoje.' },
   { p: 'Meu cliente precisa baixar algum aplicativo?', r: 'Não. É uma página que abre no navegador do celular.' },
-  { p: 'Serve para o meu tipo de negócio?', r: 'Serve para quem atende com horário marcado: clínica de estética, barbearia, salão, odontologia, manicure, fisioterapia, estúdio de tatuagem. Cada negócio recebe o próprio site, com os próprios serviços.' },
+  { p: 'Serve para o meu tipo de negócio?', r: 'Serve para quem atende com horário marcado: clínica de estética, barbearia, salão, odontologia, manicure, fisioterapia, estúdio de tatuagem. Cada negócio recebe o próprio site, adaptado ao que ele precisa: a barbearia, com escolha de barbeiro; a clínica, com a ficha que ela precisar.' },
+  { p: 'Atendo na área da saúde. Dá para pedir os dados do paciente?', r: 'Dá. Adaptamos o site para clínicas e consultórios: uma ficha de saúde antes da primeira consulta, só com as perguntas que a sua clínica precisa, com o aviso e o consentimento do paciente, e visível só para a clínica. Cada especialidade pergunta coisas diferentes, então montamos a ficha junto com você. Dado de saúde tem proteção especial na LGPD: por isso pedimos só o necessário.' },
   { p: 'Posso usar as minhas fotos?', r: 'Deve. A demonstração usa imagens ilustrativas; no site final entram as fotos do seu espaço.' },
   { p: 'Quanto custa?', r: 'Depende do tamanho do negócio e do que você precisa. Conversamos pelo WhatsApp depois que você vir a demonstração.' },
 ]
@@ -557,6 +558,11 @@ export default function Venda() {
 
         <section className="incluido" id="incluido" aria-labelledby="t-incluido">
           <h2 id="t-incluido">O que o seu negócio recebe</h2>
+          <p className="incluido-intro">
+            Adaptamos o aplicativo ao que cada negócio atende: para a barbearia, escolha de barbeiro e horários
+            rápidos; para a clínica odontológica ou o consultório, uma ficha de saúde com consentimento do paciente,
+            montada junto com você.
+          </p>
           <div className="incluido-colunas">
             <div className="bloco-ja">
               <h3 className="faixa"><span className="faixa-ponto" data-tipo="ja" />Já funciona</h3>
@@ -568,7 +574,7 @@ export default function Venda() {
             </div>
             <div className="bloco-breve">
               <h3 className="faixa"><span className="faixa-ponto" data-tipo="breve" />Também fazemos para você</h3>
-              <p className="breve-nota">Sob medida, combinado na conversa.</p>
+              <p className="breve-nota">Sob medida para o seu tipo de negócio, combinado na conversa. Para clínicas e consultórios, inclui a ficha de saúde do paciente.</p>
               <ul className="lista-check breve">
                 {tambem.map((i) => (
                   <li key={i.titulo}><span className="check"><Check /></span><div><strong>{i.titulo}</strong><p>{i.texto}</p></div></li>

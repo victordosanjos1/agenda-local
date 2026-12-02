@@ -25,6 +25,21 @@ Vender um pacote implantado, não um software: página + agenda online + lembret
 6. **Relatório mensal**: agendamentos, faltas evitadas, avaliações novas, receita estimada e, com a IA, conversas atendidas fora do horário e horários marcados por ela.
 7. **Assistente de WhatsApp com IA (diferencial)**: responde o cliente só com o que o negócio cadastrou, confere a agenda real, marca horário depois de gravar no banco, passa para o dono quando precisa e manda o resumo da manhã. Só pela API oficial; depende dos itens 2 e 4. Especificação e etapas em `docs/assistente-ia.md`. Não divulgar como pronto antes de funcionar.
 
+## Adaptação por tipo de negócio
+O aplicativo é um só; cada cliente recebe o que o negócio dele precisa, pelo JSON em `src/clientes/` (sem código por cliente).
+- **Barbearia, salão, manicure, estúdio:** serviços, profissional, horário. Nada de ficha.
+- **Clínicas e consultórios (odontologia, fisioterapia, estética com procedimento):** ficha de saúde antes da primeira
+  consulta. Cada especialidade pergunta coisas diferentes, então a ficha é montada com a clínica.
+- **Ainda não existe.** A página de venda já diz que é feito sob medida. Antes de construir, desenhar à parte, porque
+  dado de saúde é dado pessoal sensível na LGPD (art. 11) e muda a responsabilidade do projeto:
+  - só os campos que a clínica definir, nada de coleta "por garantia";
+  - aviso claro e consentimento específico do paciente, registrado com data;
+  - visível só para o dono da clínica (RLS própria, tabela separada de `agendamentos`), nunca em mensagem de WhatsApp, e fora do que a IA lê;
+  - o paciente pode pedir para apagar; prazo de guarda combinado com a clínica;
+  - a clínica é a responsável pela decisão do que coletar; o contrato precisa dizer isso e quem opera os dados (revisar com advogado, junto com o contrato já pendente);
+  - Supabase com a região certa e acesso restrito; sem dados de paciente no repositório nem no `.env`.
+- A IA do WhatsApp trata qualquer pergunta clínica como "passar para o humano" (item 1 de `docs/assistente-ia.md`).
+
 ## Ideias já pensadas, em ordem sugerida
 Tudo isto vem depois do painel do dono (item 3), menos o que está marcado como "sem código".
 1. **Perfil do Google em dia com o link de agendar** e o mesmo link na bio do Instagram. Sem código. Resolve de cara o caso da Barbearia do Ângelo (quem só tem WhatsApp e Instagram) e entra na visita.
