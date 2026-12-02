@@ -364,6 +364,46 @@ const capitulos: { hora: string; titulo: string; texto: string; breve?: boolean;
   },
 ]
 
+const regrasAssistente = [
+  { titulo: 'Só responde o que você cadastrou', texto: 'Serviços, preços, duração, endereço, regras e perguntas frequentes. Fora disso, ela diz que vai confirmar com você.' },
+  { titulo: 'Só confirma horário gravado', texto: 'Ela marca na agenda de verdade. Se o horário foi ocupado, oferece outro. Nada de promessa de cabeça.' },
+  { titulo: 'Chama você quando precisa', texto: 'Reclamação, pedido de desconto, dúvida de saúde ou cliente irritado: ela para e avisa você no privado.' },
+  { titulo: 'Você segura o controle', texto: 'Respondeu pelo celular, ela pausa naquela conversa. E você pausa tudo quando quiser.' },
+]
+
+function Diferencial() {
+  return (
+    <section className="diferencial" id="assistente" aria-labelledby="t-assistente">
+      <div className="dif-texto">
+        <p className="dif-selo"><span className="selo-breve">Nosso diferencial</span><span>Em montagem com os primeiros clientes</span></p>
+        <h2 id="t-assistente">A agenda que também atende o seu WhatsApp</h2>
+        <p className="dif-intro">
+          Uma assistente virtual no WhatsApp do seu negócio: responde o cliente na hora, confere a agenda e só confirma o
+          horário depois de gravado. Feita para o seu tipo de negócio, só com o que você cadastrar.
+        </p>
+        <ol className="dif-regras">
+          {regrasAssistente.map((r, i) => (
+            <li key={r.titulo}><span className="dif-num" aria-hidden="true">{i + 1}</span><div><strong>{r.titulo}</strong><p>{r.texto}</p></div></li>
+          ))}
+        </ol>
+        <p className="dif-nota">Atendimento identificado como assistente virtual, só para quem aceitou, pela API oficial do WhatsApp.</p>
+        <BotaoWhats texto="Quero ser um dos primeiros" />
+      </div>
+      <figure className="dif-tela">
+        <div className="palco-celular pequeno" aria-hidden="true">
+          <TelaConversa titulo="Clínica Exemplo · assistente virtual" mensagens={[
+            { de: 'voce', hora: '22:41', texto: 'Tem horário amanhã à tarde?' },
+            { de: 'ela', hora: '22:41', texto: 'Oi! Sou a assistente virtual da Clínica Exemplo. Amanhã tenho 14:00 e 15:30. Qual prefere?' },
+            { de: 'voce', hora: '22:42', texto: 'Quanto custa o peeling?' },
+            { de: 'ela', hora: '22:42', texto: 'Esse valor eu vou confirmar com a dona e já te respondo.' },
+          ]} />
+        </div>
+        <figcaption>Exemplo ilustrativo de conversa.</figcaption>
+      </figure>
+    </section>
+  )
+}
+
 function Historia() {
   const [ativo, setAtivo] = useState(0)
   const passos = useRef<(HTMLLIElement | null)[]>([])
@@ -409,7 +449,6 @@ const hoje = [
 ]
 
 const tambem = [
-  { titulo: 'Assistente no WhatsApp', texto: 'Responde seus clientes, confere a agenda e manda o resumo do dia no seu WhatsApp. Pela API oficial.' },
   { titulo: 'Agenda sem horário duplo', texto: 'Quando alguém marca, o horário some da agenda na hora. Ninguém marca em cima de ninguém.' },
   { titulo: 'Lembrete na véspera', texto: 'Mensagem automática pelo WhatsApp oficial, só para quem aceitou receber.' },
   { titulo: 'Pedido de avaliação no Google', texto: 'Um convite para avaliar, enviado a todos os clientes atendidos.' },
@@ -538,6 +577,8 @@ export default function Venda() {
             </div>
           </div>
         </section>
+
+        <Diferencial />
 
         <Historia />
 

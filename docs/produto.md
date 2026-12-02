@@ -22,8 +22,8 @@ Vender um pacote implantado, não um software: página + agenda online + lembret
 3. **Painel do dono**: lista do dia, cancelar, marcar falta.
 4. **Lembrete**: mensagem no WhatsApp 24h antes, via WhatsApp Cloud API com template aprovado e opt-in do cliente final.
 5. **Pedido de avaliação**: link do Google enviado após o atendimento.
-6. **Relatório mensal**: agendamentos, faltas evitadas, avaliações novas, receita estimada.
-7. **Assistente de WhatsApp com IA**: responde o cliente, confere a agenda real, marca horário e manda ao dono o resumo da manhã. Só pela API oficial; depende dos itens 2 e 4. Não divulgar antes de funcionar.
+6. **Relatório mensal**: agendamentos, faltas evitadas, avaliações novas, receita estimada e, com a IA, conversas atendidas fora do horário e horários marcados por ela.
+7. **Assistente de WhatsApp com IA (diferencial)**: responde o cliente só com o que o negócio cadastrou, confere a agenda real, marca horário depois de gravar no banco, passa para o dono quando precisa e manda o resumo da manhã. Só pela API oficial; depende dos itens 2 e 4. Especificação e etapas em `docs/assistente-ia.md`. Não divulgar como pronto antes de funcionar.
 
 ## Fora do escopo agora
 - App próprio para o cliente final: a página web basta.

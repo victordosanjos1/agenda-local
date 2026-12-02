@@ -210,6 +210,28 @@
 .venda-fim p { max-width: 50ch; opacity: 0.85; font-size: 1.0625rem; }
 .venda-fim .botao-principal { background: #fff; color: var(--pinho-escuro); }
 
+
+/* ---------- Diferencial: assistente no WhatsApp ---------- */
+.diferencial { display: grid; gap: 40px; align-items: center; }
+.dif-texto { display: grid; gap: 18px; justify-items: start; }
+.dif-selo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.875rem; font-weight: 700; color: var(--coral-texto); }
+.dif-selo .selo-breve { background: var(--coral); color: #fff; padding: 4px 12px; font-size: 0.8125rem; }
+.venda main .diferencial h2 { max-width: 16ch; }
+.dif-intro { font-size: clamp(1.0625rem, 2.4vw, 1.25rem); color: var(--suave); max-width: 52ch; }
+.dif-regras { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 0; width: 100%; max-width: 560px; }
+.dif-regras li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--linha); }
+.dif-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 800; }
+.dif-regras strong { font-size: 1.125rem; letter-spacing: -0.01em; }
+.dif-regras p { color: var(--suave); margin-top: 4px; }
+.dif-nota { font-size: 0.9375rem; color: var(--suave); max-width: 52ch; }
+.dif-tela { margin: 0; display: grid; justify-items: center; gap: 14px; }
+.dif-tela .palco-celular.pequeno { height: 470px; }
+.dif-tela figcaption { font-size: 0.875rem; color: var(--suave); }
+@media (min-width: 900px) {
+  .diferencial { grid-template-columns: 1fr 320px; gap: 72px; }
+  .dif-tela .palco-celular.pequeno { width: 290px; height: 520px; }
+}
+
 /* ---------- Telas maiores ---------- */
 @media (min-width: 720px) {
   .incluido-colunas { gap: 24px; }
