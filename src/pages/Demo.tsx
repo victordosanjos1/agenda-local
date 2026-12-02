@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { buscarCliente, type Cliente } from '../clientes'
+import { validarFicha, type FichaSaude, type RespostasFicha } from '../lib/ficha'
 import { agendar as gravarAgendamento, equipeDoNegocio, horariosLivres, instanteDoHorario, ocupacaoDoDia, semConflito, type Ocupacao, type Profissional } from '../lib/agendamentos'
 import {
   DIAS_PADRAO,
@@ -46,6 +47,71 @@ function textoDias(dias: number[]): string {
   return ord.map((d) => nomesDiaLongo[d]).join(', ')
 }
 
+/**
+ * Ficha de saúde de clínicas. Só aparece em demonstração (`agendaOnline` desligado): as respostas ficam na tela,
+ * não vão para o WhatsApp, para o banco nem para lugar nenhum. Quando a ficha real existir, ela precisa de tabela
+ * própria, consentimento registrado e acesso só do dono (ver docs/produto.md).
+ */
+function FichaSaudeCampos({ ficha, primeira, setPrimeira, respostas, setRespostas, consentiu, setConsentiu, faltando, semConsentimento }: {
+  ficha: FichaSaude
+  primeira: boolean
+  setPrimeira: (v: boolean) => void
+  respostas: RespostasFicha
+  setRespostas: (r: RespostasFicha) => void
+  consentiu: boolean
+  setConsentiu: (v: boolean) => void
+  faltando: string[]
+  semConsentimento: boolean
+}) {
+  const mudar = (id: string, parte: { sim?: boolean; detalhe?: string }) =>
+    setRespostas({ ...respostas, [id]: { ...respostas[id], ...parte } })
+  return (
+    <fieldset className="campo ficha-saude">
+      <legend className="rotulo">{ficha.titulo ?? 'Ficha de saúde'}</legend>
+      <div className="dias" role="group" aria-label="Você já é paciente?">
+        <button type="button" className="prof" aria-pressed={primeira} onClick={() => setPrimeira(true)}>Primeira consulta</button>
+        <button type="button" className="prof" aria-pressed={!primeira} onClick={() => setPrimeira(false)}>Já sou paciente</button>
+      </div>
+      {primeira && (
+        <div className="ficha-corpo">
+          {ficha.aviso && <p className="ficha-aviso">{ficha.aviso}</p>}
+          {ficha.perguntas.map((q) => {
+            const r = respostas[q.id]
+            const falta = faltando.includes(q.id)
+            return (
+              <div className="pergunta" key={q.id} data-falta={falta ? 'sim' : undefined}>
+                <p id={`q-${q.id}`}>{q.texto}</p>
+                {q.tipo === 'simnao' ? (
+                  <>
+                    <div className="dias sim-nao" role="group" aria-labelledby={`q-${q.id}`}>
+                      <button type="button" className="prof" aria-pressed={r?.sim === true} onClick={() => mudar(q.id, { sim: true })}>Sim</button>
+                      <button type="button" className="prof" aria-pressed={r?.sim === false} onClick={() => mudar(q.id, { sim: false })}>Não</button>
+                    </div>
+                    {r?.sim === true && q.detalhe && (
+                      <input value={r.detalhe ?? ''} onChange={(e) => mudar(q.id, { detalhe: e.target.value })}
+                        placeholder={q.detalhe} aria-label={`${q.texto} ${q.detalhe}`} maxLength={200} />
+                    )}
+                  </>
+                ) : (
+                  <input value={r?.detalhe ?? ''} onChange={(e) => mudar(q.id, { detalhe: e.target.value })}
+                    aria-labelledby={`q-${q.id}`} maxLength={200} />
+                )}
+                {falta && <span className="erro" role="alert">{r?.sim === true ? 'Conte mais, por favor.' : 'Responda esta pergunta.'}</span>}
+              </div>
+            )
+          })}
+          <label className="aceite">
+            <input type="checkbox" checked={consentiu} onChange={(e) => setConsentiu(e.target.checked)} />
+            <span>{ficha.consentimento}</span>
+          </label>
+          {semConsentimento && <span className="erro" role="alert">Marque a autorização para continuar.</span>}
+          <p className="ficha-demo">Demonstração: as respostas desta ficha não são enviadas nem guardadas.</p>
+        </div>
+      )}
+    </fieldset>
+  )
+}
+
 function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   cliente: Cliente
   servicoIdx: number
@@ -69,6 +135,12 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const [profId, setProfId] = useState('') // vazio = sem preferência
   const [atendente, setAtendente] = useState<string | undefined>()
   const nomeRef = useRef<HTMLInputElement>(null)
+  // ficha de saúde (só em demonstração)
+  const ficha = cliente.fichaSaude && !cliente.agendaOnline ? cliente.fichaSaude : null
+  const [primeira, setPrimeira] = useState(true)
+  const [respostas, setRespostas] = useState<RespostasFicha>({})
+  const [consentiu, setConsentiu] = useState(false)
+  const [errosFicha, setErrosFicha] = useState<{ faltando: string[]; semConsentimento: boolean }>({ faltando: [], semConsentimento: false })
 
   const servico = cliente.servicos[servicoIdx]
   const hora = escolha?.servico === servicoIdx ? escolha.hora : null
@@ -126,6 +198,11 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
     if (!telefoneValido(telefone)) novos.telefone = 'Confira o número: DDD e celular, como (47) 99999-1234.'
     setErros(novos)
     if (Object.keys(novos).length || !hora) return
+    if (ficha && primeira) {
+      const v = validarFicha(ficha, respostas, consentiu)
+      setErrosFicha({ faltando: v.faltando, semConsentimento: v.semConsentimento })
+      if (!v.ok) return
+    }
     // quem vai atender: o escolhido ou, com agenda online e "sem preferência", quem o servidor sorteou
     let quem = escolhido?.nome
     if (cliente.agendaOnline) {
@@ -240,6 +317,11 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
               placeholder="(47) 99999-1234" aria-invalid={!!erros.telefone} aria-describedby={erros.telefone ? 'erro-tel' : undefined} />
             {erros.telefone && <span className="erro" id="erro-tel">{erros.telefone}</span>}
           </label>
+          {ficha && (
+            <FichaSaudeCampos ficha={ficha} primeira={primeira} setPrimeira={setPrimeira}
+              respostas={respostas} setRespostas={setRespostas} consentiu={consentiu} setConsentiu={setConsentiu}
+              faltando={errosFicha.faltando} semConsentimento={errosFicha.semConsentimento} />
+          )}
           <label className="aceite">
             <input type="checkbox" checked={aceita} onChange={(e) => setAceita(e.target.checked)} />
             <span>Quero receber lembrete do horário e pedido de avaliação pelo WhatsApp.</span>

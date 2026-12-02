@@ -561,7 +561,7 @@ export default function Venda() {
           <p className="incluido-intro">
             Adaptamos o aplicativo ao que cada negócio atende: para a barbearia, escolha de barbeiro e horários
             rápidos; para a clínica odontológica ou o consultório, uma ficha de saúde com consentimento do paciente,
-            montada junto com você.
+            montada junto com você. <a href="/exemplo-odontologico">Veja a demonstração odontológica</a> (clínica fictícia).
           </p>
           <div className="incluido-colunas">
             <div className="bloco-ja">

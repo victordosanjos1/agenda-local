@@ -139,7 +139,7 @@ select:hover, input:hover { border-color: color-mix(in oklab, var(--marca) 45%, 
 input[aria-invalid="true"] { border-color: var(--erro); }
 .erro { color: var(--erro); font-size: 0.875rem; font-weight: 600; }
 
-.dias { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin: 0 -2px; scrollbar-width: thin; }
+.dias { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 2px 4px; margin: 0 -2px; scrollbar-width: thin; }
 .dia, .prof {
   flex: 0 0 auto; scroll-snap-align: start; min-width: 76px; min-height: 56px; padding: 6px 12px;
   display: grid; place-items: center; gap: 0; border-radius: 12px; cursor: pointer;
@@ -274,3 +274,13 @@ main h2 { font-size: clamp(1.625rem, 4.5vw, 2.25rem); letter-spacing: -0.025em; 
 .horario[aria-pressed="true"], .dia[aria-pressed="true"], .prof[aria-pressed="true"] { animation: escolhido 0.35s var(--sair); }
 @keyframes escolhido { 40% { scale: 1.06; } }
 @media (prefers-reduced-motion: reduce) { .feito-icone svg path { stroke-dashoffset: 0; } }
+
+/* ---------- Ficha de saúde (clínicas) ---------- */
+.ficha-saude { display: grid; gap: 12px; }
+.ficha-corpo { display: grid; gap: 16px; }
+.ficha-aviso { color: var(--suave); font-size: 0.9375rem; }
+.pergunta { display: grid; gap: 8px; }
+.pergunta > p { font-weight: 600; }
+.pergunta[data-falta="sim"] > p { color: var(--erro); }
+.sim-nao .prof { min-width: 72px; min-height: 44px; }
+.ficha-demo { font-size: 0.8125rem; color: var(--suave); padding: 8px 12px; border-radius: 10px; background: var(--marca-suave); }

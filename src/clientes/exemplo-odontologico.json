@@ -1,0 +1,117 @@
+{
+  "slug": "exemplo-odontologico",
+  "nome": "Clínica Odonto Exemplo",
+  "nomeCurto": "Odonto Exemplo",
+  "categoria": "Clínica odontológica",
+  "chamada": "Seu sorriso cuidado por quem escuta você",
+  "sobre": "Clínica fictícia usada para demonstração do modelo odontológico. Troque este texto por fatos confirmados com a clínica: especialidades, equipe, registro profissional (CRO) e tempo de atuação.",
+  "endereco": "Rua Fictícia, 200 - Centro",
+  "cidade": "Joinville",
+  "whatsapp": "5547900000001",
+  "expediente": {
+    "abre": "08:00",
+    "fecha": "18:00"
+  },
+  "diasSemana": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "servicos": [
+    {
+      "nome": "Avaliação inicial",
+      "duracaoMin": 30,
+      "descricao": "Primeira consulta: conversa, exame da boca e plano de cuidado."
+    },
+    {
+      "nome": "Limpeza e profilaxia",
+      "duracaoMin": 45,
+      "descricao": "Remoção de placa e tártaro e polimento dos dentes."
+    },
+    {
+      "nome": "Clareamento",
+      "duracaoMin": 60,
+      "descricao": "Sessão em consultório, depois de avaliação do dentista."
+    },
+    {
+      "nome": "Restauração",
+      "duracaoMin": 60,
+      "descricao": "Reparo de dente com cárie ou fratura."
+    },
+    {
+      "nome": "Manutenção de aparelho",
+      "duracaoMin": 30,
+      "descricao": "Ajuste mensal para quem usa aparelho ortodôntico."
+    }
+  ],
+  "profissionais": [
+    {
+      "nome": "Dra. Helena",
+      "servicos": [
+        "Avaliação inicial",
+        "Limpeza e profilaxia",
+        "Clareamento",
+        "Restauração"
+      ]
+    },
+    {
+      "nome": "Dr. Rafael",
+      "servicos": [
+        "Avaliação inicial",
+        "Manutenção de aparelho"
+      ],
+      "expediente": {
+        "abre": "09:00",
+        "fecha": "17:00"
+      },
+      "diasSemana": [
+        2,
+        4
+      ]
+    }
+  ],
+  "fichaSaude": {
+    "titulo": "Ficha de saúde",
+    "aviso": "Ajuda a dentista a se preparar para a sua consulta. Não substitui a avaliação na clínica.",
+    "consentimento": "Autorizo a clínica a guardar estas informações para o meu atendimento. Posso pedir para apagá-las quando quiser.",
+    "perguntas": [
+      {
+        "id": "tratamento",
+        "texto": "Está em tratamento médico?",
+        "tipo": "simnao",
+        "detalhe": "Qual?"
+      },
+      {
+        "id": "medicamento",
+        "texto": "Usa algum medicamento regularmente?",
+        "tipo": "simnao",
+        "detalhe": "Quais?"
+      },
+      {
+        "id": "alergia",
+        "texto": "Tem alergia a medicamento ou anestésico?",
+        "tipo": "simnao",
+        "detalhe": "A quê?"
+      },
+      {
+        "id": "cronica",
+        "texto": "Tem diabetes, pressão alta ou problema de coração?",
+        "tipo": "simnao",
+        "detalhe": "Qual?"
+      },
+      {
+        "id": "gravidez",
+        "texto": "Está grávida ou amamentando?",
+        "tipo": "simnao"
+      },
+      {
+        "id": "queixa",
+        "texto": "Sente alguma dor ou incômodo hoje?",
+        "tipo": "texto"
+      }
+    ]
+  },
+  "corPrimaria": "#0f6b78"
+}

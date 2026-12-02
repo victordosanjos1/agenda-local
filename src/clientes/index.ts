@@ -1,3 +1,5 @@
+import type { FichaSaude } from '../lib/ficha'
+
 export type Servico = {
   nome: string
   duracaoMin: number
@@ -40,6 +42,8 @@ export type Cliente = {
   servicos: Servico[]
   /** Quem atende. O cliente escolhe o profissional quando há mais de um. Vazio = negócio de uma pessoa. */
   profissionais?: ProfissionalDoCliente[]
+  /** Ficha de saúde da primeira consulta (clínicas e consultórios). Hoje só aparece em demonstrações: nada é enviado nem guardado. */
+  fichaSaude?: FichaSaude
   /** Grava o agendamento no Supabase e esconde horários ocupados. Só com o negócio já cadastrado no banco (scripts/sincronizar-cliente.mjs). Demos de leads ficam sem isto. */
   agendaOnline?: boolean
   corPrimaria: string

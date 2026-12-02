@@ -16,6 +16,7 @@ dist-ssr
 # Clientes reais (leads) ficam só na máquina; só o exemplo fictício vai para o repositório público.
 src/clientes/*.json
 !src/clientes/exemplo.json
+!src/clientes/exemplo-odontologico.json
 
 # Editor directories and files
 .vscode/*

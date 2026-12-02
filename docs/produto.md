@@ -38,6 +38,8 @@ O aplicativo é um só; cada cliente recebe o que o negócio dele precisa, pelo 
   - o paciente pode pedir para apagar; prazo de guarda combinado com a clínica;
   - a clínica é a responsável pela decisão do que coletar; o contrato precisa dizer isso e quem opera os dados (revisar com advogado, junto com o contrato já pendente);
   - Supabase com a região certa e acesso restrito; sem dados de paciente no repositório nem no `.env`.
+- **Demonstração pronta:** `/exemplo-odontologico` (clínica fictícia, JSON versionado em `src/clientes/exemplo-odontologico.json`): equipe com horários diferentes, serviços com duração e ficha de saúde. A ficha só aparece com `agendaOnline` desligado e **não envia nem guarda nada**: as respostas ficam na tela e não vão para o WhatsApp. Perguntas e consentimento vêm do JSON (`fichaSaude`), validados por `src/lib/ficha.ts`.
+- Para um lead real, copiar o JSON para a pasta de demos privadas e trocar nome, equipe, serviços e perguntas pelas da clínica.
 - A IA do WhatsApp trata qualquer pergunta clínica como "passar para o humano" (item 1 de `docs/assistente-ia.md`).
 
 ## Ideias já pensadas, em ordem sugerida
