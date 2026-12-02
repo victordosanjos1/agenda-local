@@ -33,3 +33,6 @@ src/clientes/*.json
 .impeccable/build/
 .impeccable/reference/
 .omc/
+
+# contexto de marketing (objeções, preço, concorrentes)
+.agents/
