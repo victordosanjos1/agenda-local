@@ -74,7 +74,7 @@ a { color: inherit; text-underline-offset: 3px; }
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 24px;
   padding: 12px max(16px, calc((100vw - 1200px) / 2));
-  background: color-mix(in oklab, var(--fundo) 92%, transparent);
+  background: var(--fundo);
   border-bottom: 1px solid var(--linha);
 }
 .marca { font-weight: 800; font-size: 1.125rem; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; }
@@ -163,8 +163,9 @@ input[aria-invalid="true"] { border-color: var(--erro); }
 .ficha[data-aberta="sim"] { grid-template-rows: 1fr; }
 .ficha-dentro { overflow: hidden; display: grid; gap: 14px; opacity: 0; translate: 0 8px; transition: opacity 0.35s var(--sair), translate 0.45s var(--sair); }
 .ficha[data-aberta="sim"] .ficha-dentro { opacity: 1; translate: 0 0; padding-top: 4px; }
-.aceite { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 0.9375rem; color: var(--suave); cursor: pointer; }
-.aceite input { width: 20px; height: 20px; margin: 2px 0 0; }
+.aceite { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font-size: 0.9375rem; color: var(--suave); cursor: pointer; }
+.aceite { min-height: 44px; align-items: center; padding-block: 6px; }
+.aceite input { width: 22px; height: 22px; margin: 0; }
 
 .botao-principal {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -276,11 +277,29 @@ main h2 { font-size: clamp(1.625rem, 4.5vw, 2.25rem); letter-spacing: -0.025em; 
 @media (prefers-reduced-motion: reduce) { .feito-icone svg path { stroke-dashoffset: 0; } }
 
 /* ---------- Ficha de saúde (clínicas) ---------- */
-.ficha-saude { display: grid; gap: 12px; }
-.ficha-corpo { display: grid; gap: 16px; }
-.ficha-aviso { color: var(--suave); font-size: 0.9375rem; }
-.pergunta { display: grid; gap: 8px; }
-.pergunta > p { font-weight: 600; }
+.ficha-saude { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--linha); border-radius: 14px; }
+.ficha-saude > .rotulo { padding: 0 6px; }
+.ficha-corpo { display: grid; gap: 4px; }
+.ficha-aviso { color: var(--suave); font-size: 0.9375rem; margin-bottom: 6px; }
+.ficha-demo { font-size: 0.875rem; color: var(--tinta); padding: 10px 12px; border-radius: 10px; background: var(--marca-suave); margin-bottom: 6px; }
+.pergunta { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--linha); }
+.pergunta > p { font-weight: 600; font-size: 0.9375rem; line-height: 1.3; }
+.pergunta input, .pergunta .erro { grid-column: 1 / -1; }
 .pergunta[data-falta="sim"] > p { color: var(--erro); }
-.sim-nao .prof { min-width: 72px; min-height: 44px; }
-.ficha-demo { font-size: 0.8125rem; color: var(--suave); padding: 8px 12px; border-radius: 10px; background: var(--marca-suave); }
+.sim-nao { overflow: visible; padding: 0; margin: 0; gap: 6px; }
+.sim-nao .prof { min-width: 56px; min-height: 44px; padding: 6px 10px; }
+.ficha-saude .aceite { border-top: 1px solid var(--linha); padding-top: 12px; margin-top: 4px; }
+
+/* faixas de escolha: profissionais quebram linha; dias rolam, com a borda esmaecida avisando */
+.dias.quebra { flex-wrap: wrap; overflow: visible; scroll-snap-type: none; }
+.dias.rola { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+@media (min-width: 720px) { .dias.rola { mask-image: none; } }
+
+/* o que o paciente vê antes de confirmar */
+.aviso-dia { color: var(--suave); font-size: 0.9375rem; }
+.resumo { font-weight: 700; font-size: 0.9375rem; }
+.depois { color: var(--suave); font-size: 0.875rem; text-align: center; }
+
+/* campos não ficam atrás do topo fixo quando a página rola até eles */
+.agenda input, .agenda select, .pergunta, .aceite { scroll-margin-top: 96px; }
+.topo .marca { min-height: 44px; display: inline-flex; align-items: center; }

@@ -66,14 +66,17 @@ function FichaSaudeCampos({ ficha, primeira, setPrimeira, respostas, setResposta
   const mudar = (id: string, parte: { sim?: boolean; detalhe?: string }) =>
     setRespostas({ ...respostas, [id]: { ...respostas[id], ...parte } })
   return (
-    <fieldset className="campo ficha-saude">
+    <fieldset className="campo ficha-saude" id="ficha-saude">
       <legend className="rotulo">{ficha.titulo ?? 'Ficha de saúde'}</legend>
-      <div className="dias" role="group" aria-label="Você já é paciente?">
+      <div className="dias quebra" role="group" aria-label="Você já é paciente?">
         <button type="button" className="prof" aria-pressed={primeira} onClick={() => setPrimeira(true)}>Primeira consulta</button>
         <button type="button" className="prof" aria-pressed={!primeira} onClick={() => setPrimeira(false)}>Já sou paciente</button>
       </div>
       {primeira && (
         <div className="ficha-corpo">
+          <p className="ficha-demo" role="note">
+            <strong>Demonstração.</strong> Nada que você escrever aqui é enviado nem guardado. Na clínica de verdade, a ficha vai só para a clínica.
+          </p>
           {ficha.aviso && <p className="ficha-aviso">{ficha.aviso}</p>}
           {ficha.perguntas.map((q) => {
             const r = respostas[q.id]
@@ -101,11 +104,10 @@ function FichaSaudeCampos({ ficha, primeira, setPrimeira, respostas, setResposta
             )
           })}
           <label className="aceite">
-            <input type="checkbox" checked={consentiu} onChange={(e) => setConsentiu(e.target.checked)} />
+            <input id="ficha-consentimento" type="checkbox" checked={consentiu} onChange={(e) => setConsentiu(e.target.checked)} />
             <span>{ficha.consentimento}</span>
           </label>
           {semConsentimento && <span className="erro" role="alert">Marque a autorização para continuar.</span>}
-          <p className="ficha-demo">Demonstração: as respostas desta ficha não são enviadas nem guardadas.</p>
         </div>
       )}
     </fieldset>
@@ -120,7 +122,13 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const [agora] = useState(() => new Date())
   const diasSemana = cliente.diasSemana ?? DIAS_PADRAO
   const dias = useMemo(() => proximosDiasAbertos(7, diasSemana, agora), [diasSemana, agora])
-  const [diaIdx, setDiaIdx] = useState(0)
+  // à noite, "Hoje" já não tem horário: abre no primeiro dia em que a clínica ainda atende
+  const [diaInicial] = useState(() => {
+    const i = dias.findIndex((d) => horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, cliente.servicos[0]?.duracaoMin ?? 30, d, agora).length > 0)
+    return i < 0 ? 0 : i
+  })
+  const [diaIdx, setDiaIdx] = useState(diaInicial)
+  const hojeEncerrou = diaInicial > 0 && dias[0]?.toDateString() === agora.toDateString()
   // a hora escolhida vale só para o tratamento em que foi escolhida
   const [escolha, setEscolha] = useState<{ servico: number; hora: string } | null>(null)
   const [nome, setNome] = useState('')
@@ -135,6 +143,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const [profId, setProfId] = useState('') // vazio = sem preferência
   const [atendente, setAtendente] = useState<string | undefined>()
   const nomeRef = useRef<HTMLInputElement>(null)
+  const telRef = useRef<HTMLInputElement>(null)
   // ficha de saúde (só em demonstração)
   const ficha = cliente.fichaSaude && !cliente.agendaOnline ? cliente.fichaSaude : null
   const [primeira, setPrimeira] = useState(true)
@@ -197,11 +206,18 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
     if (nome.trim().length < 2) novos.nome = 'Escreva seu nome para a clínica saber quem vem.'
     if (!telefoneValido(telefone)) novos.telefone = 'Confira o número: DDD e celular, como (47) 99999-1234.'
     setErros(novos)
-    if (Object.keys(novos).length || !hora) return
-    if (ficha && primeira) {
-      const v = validarFicha(ficha, respostas, consentiu)
-      setErrosFicha({ faltando: v.faltando, semConsentimento: v.semConsentimento })
-      if (!v.ok) return
+    const v = ficha && primeira ? validarFicha(ficha, respostas, consentiu) : null
+    setErrosFicha({ faltando: v?.faltando ?? [], semConsentimento: v?.semConsentimento ?? false })
+    if (Object.keys(novos).length || (v && !v.ok) || !hora) {
+      // leva a pessoa ao primeiro problema: com o botão lá embaixo, o erro ficaria fora da tela
+      const alvo = novos.nome ? nomeRef.current
+        : novos.telefone ? telRef.current
+        : v?.faltando[0] ? document.querySelector<HTMLElement>(`#q-${v.faltando[0]} + .sim-nao button, #q-${v.faltando[0]} ~ input`)
+        : v?.semConsentimento ? document.getElementById('ficha-consentimento')
+        : null
+      alvo?.focus({ preventScroll: true })
+      alvo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
     }
     // quem vai atender: o escolhido ou, com agenda online e "sem preferência", quem o servidor sorteou
     let quem = escolhido?.nome
@@ -234,7 +250,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
         <div className="agenda-feito" role="status">
           <span className="feito-icone"><Icone nome="ok" /></span>
           <h2>{cliente.agendaOnline ? 'Horário reservado' : 'Pedido enviado'}</h2>
-          <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}{atendente ? ` com ${atendente}` : ''}. A {cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.</p>
+          <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}{atendente ? ` com ${atendente}` : ''}. {cliente.agendaOnline ? `Seu horário está reservado. Se algo mudar, a ${cliente.nomeCurto ?? cliente.nome} avisa pelo WhatsApp.` : `A ${cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.`}</p>
           <p className="suave">Se o WhatsApp não abriu, <a href={linkWhats(cliente, mensagemAgendamento({ nome, telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita, profissional: atendente }))} target="_blank" rel="noreferrer">toque aqui</a>.</p>
           <button type="button" className="botao-texto" onClick={() => { setEnviado(false); setHora(null) }}>Agendar outro horário</button>
         </div>
@@ -258,7 +274,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
       {elegiveis.length > 1 && (
         <fieldset className="campo">
           <legend className="rotulo">Profissional</legend>
-          <div className="dias">
+          <div className="dias quebra">
             {[{ id: '', nome: 'Sem preferência' }, ...elegiveis].map((pr) => (
               <button key={pr.id || 'qualquer'} type="button" className="prof" aria-pressed={pr.id === (escolhido?.id ?? '')}
                 onClick={() => { setProfId(pr.id); setHora(null) }}>
@@ -271,7 +287,10 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
 
       <fieldset className="campo">
         <legend className="rotulo">Dia</legend>
-        <div className="dias">
+        {hojeEncerrou && (
+          <p className="aviso-dia">Hoje o atendimento já terminou. Mostramos os horários a partir de {rotuloDia(dias[diaInicial], agora).toLowerCase()}.</p>
+        )}
+        <div className="dias rola">
           {dias.map((d, i) => {
             const r = rotuloDia(d, agora)
             const [linha1, linha2] = r.includes(' ') ? r.split(' ') : [r, `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`]
@@ -309,28 +328,36 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
             <span className="rotulo">Seu nome</span>
             <input ref={nomeRef} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name"
               aria-invalid={!!erros.nome} aria-describedby={erros.nome ? 'erro-nome' : undefined} />
-            {erros.nome && <span className="erro" id="erro-nome">{erros.nome}</span>}
+            {erros.nome && <span className="erro" id="erro-nome" role="alert">{erros.nome}</span>}
           </label>
           <label className="campo">
             <span className="rotulo">WhatsApp</span>
-            <input value={telefone} onChange={(e) => setTelefone(formatarTelefone(e.target.value))} inputMode="tel" autoComplete="tel-national"
+            <input ref={telRef} value={telefone} onChange={(e) => setTelefone(formatarTelefone(e.target.value))} inputMode="tel" autoComplete="tel-national"
               placeholder="(47) 99999-1234" aria-invalid={!!erros.telefone} aria-describedby={erros.telefone ? 'erro-tel' : undefined} />
-            {erros.telefone && <span className="erro" id="erro-tel">{erros.telefone}</span>}
+            {erros.telefone && <span className="erro" id="erro-tel" role="alert">{erros.telefone}</span>}
+          </label>
+          <label className="aceite">
+            <input type="checkbox" checked={aceita} onChange={(e) => setAceita(e.target.checked)} />
+            <span>Quero receber lembrete do horário e pedido de avaliação pelo WhatsApp.</span>
           </label>
           {ficha && (
             <FichaSaudeCampos ficha={ficha} primeira={primeira} setPrimeira={setPrimeira}
               respostas={respostas} setRespostas={setRespostas} consentiu={consentiu} setConsentiu={setConsentiu}
               faltando={errosFicha.faltando} semConsentimento={errosFicha.semConsentimento} />
           )}
-          <label className="aceite">
-            <input type="checkbox" checked={aceita} onChange={(e) => setAceita(e.target.checked)} />
-            <span>Quero receber lembrete do horário e pedido de avaliação pelo WhatsApp.</span>
-          </label>
           {erroServidor && <p className="erro" role="alert">{erroServidor}</p>}
+          {hora && (
+            <p className="resumo">{servico.nome} · {rotulo === 'Hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo}, {hora}{escolhido ? ` · com ${escolhido.nome}` : ''}</p>
+          )}
           <button type="submit" className="botao-principal" disabled={enviando} aria-busy={enviando}>
             <Icone nome="whats" />
-            Confirmar {servico.nome.toLowerCase()} · {rotulo === 'Hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo}, {hora ?? ''}
+            Confirmar · {rotulo === 'Hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo}, {hora ?? ''}
           </button>
+          <p className="depois">
+            {cliente.agendaOnline
+              ? 'Seu horário fica reservado na hora. A clínica avisa pelo WhatsApp se precisar mudar.'
+              : 'Ao confirmar, abrimos o WhatsApp com o seu pedido pronto. A clínica responde no próximo expediente.'}
+          </p>
         </div>
       </div>
     </form>
