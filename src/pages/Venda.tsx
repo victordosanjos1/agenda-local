@@ -444,12 +444,13 @@ function Historia() {
 
 const hoje = [
   { titulo: 'Site do seu negócio com agenda', texto: 'Nome, serviços, fotos, nota do Google e endereço numa página só, pronta para o link do Instagram e do Google.' },
-  { titulo: 'Horários livres na primeira tela', texto: 'O cliente escolhe serviço, dia e horário pelo celular, a qualquer hora, sem esperar resposta.' },
+  { titulo: 'Horários livres na primeira tela', texto: 'O cliente escolhe serviço, profissional, dia e horário pelo celular, a qualquer hora, sem esperar resposta.' },
   { titulo: 'Pedido chega no seu WhatsApp', texto: 'Com nome, telefone, serviço e horário já escritos. Você ou a recepção só confirmam.' },
 ]
 
 const tambem = [
-  { titulo: 'Agenda sem horário duplo', texto: 'Quando alguém marca, o horário some da agenda na hora. Ninguém marca em cima de ninguém.' },
+  { titulo: 'Agenda sem horário duplo', texto: 'Quando alguém marca, o horário some da agenda na hora, para aquele profissional. Ninguém marca em cima de ninguém.' },
+  { titulo: 'Folga, almoço e feriado', texto: 'Você bloqueia os horários em que não atende e eles somem da agenda para o cliente.' },
   { titulo: 'Lembrete na véspera', texto: 'Mensagem automática pelo WhatsApp oficial, só para quem aceitou receber.' },
   { titulo: 'Pedido de avaliação no Google', texto: 'Um convite para avaliar, enviado a todos os clientes atendidos.' },
   { titulo: 'Relatório do mês', texto: 'Agendamentos, faltas e avaliações novas, com a estimativa em reais.' },
@@ -573,7 +574,7 @@ export default function Venda() {
                   <li key={i.titulo}><span className="check"><Check /></span><div><strong>{i.titulo}</strong><p>{i.texto}</p></div></li>
                 ))}
               </ul>
-              <p className="breve-mais">E mais: perfil do Google em dia, domínio próprio, link na bio do Instagram, tabela de preços e galeria de fotos.</p>
+              <p className="breve-mais">E mais: perfil do Google com o link de agendar, QR Code para o balcão, domínio próprio, link na bio do Instagram, tabela de preços e galeria de fotos.</p>
             </div>
           </div>
         </section>

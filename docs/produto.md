@@ -18,12 +18,22 @@ Vender um pacote implantado, não um software: página + agenda online + lembret
 
 ## MVP, em ordem
 1. **Demonstração por lead** (feito): página `/<slug>` gerada de um JSON.
-2. **Agendamentos reais**: gravar no Supabase (`agendamentos`) e esconder horários ocupados. (Código e testes prontos; falta criar o projeto Supabase: ver `docs/supabase.md`.)
+2. **Agendamentos reais, com serviços de duração e preço e agenda por profissional**: gravar no Supabase (`agendamentos`), esconder horários ocupados, o cliente escolhe serviço, profissional e horário (ou "sem preferência"), e a duração de cada serviço define o espaço que ele ocupa. Folga, almoço e feriado entram como bloqueios. (Código e testes prontos; falta criar o projeto Supabase: ver `docs/supabase.md`.)
 3. **Painel do dono**: lista do dia, cancelar, marcar falta.
 4. **Lembrete**: mensagem no WhatsApp 24h antes, via WhatsApp Cloud API com template aprovado e opt-in do cliente final.
 5. **Pedido de avaliação**: link do Google enviado após o atendimento.
 6. **Relatório mensal**: agendamentos, faltas evitadas, avaliações novas, receita estimada e, com a IA, conversas atendidas fora do horário e horários marcados por ela.
 7. **Assistente de WhatsApp com IA (diferencial)**: responde o cliente só com o que o negócio cadastrou, confere a agenda real, marca horário depois de gravar no banco, passa para o dono quando precisa e manda o resumo da manhã. Só pela API oficial; depende dos itens 2 e 4. Especificação e etapas em `docs/assistente-ia.md`. Não divulgar como pronto antes de funcionar.
+
+## Ideias já pensadas, em ordem sugerida
+Tudo isto vem depois do painel do dono (item 3), menos o que está marcado como "sem código".
+1. **Perfil do Google em dia com o link de agendar** e o mesmo link na bio do Instagram. Sem código. Resolve de cara o caso da Barbearia do Ângelo (quem só tem WhatsApp e Instagram) e entra na visita.
+2. **QR Code no balcão** para agendar e para avaliar. Sem código: o QR aponta para `/<slug>` e para o link de avaliação do Google. Vale para todos os clientes.
+3. **Bloqueio de horários** (folga, almoço, feriado): a tabela e a regra já existem no banco; falta a tela no painel do dono.
+4. **Ficha do cliente com histórico**: sai dos próprios agendamentos, ligados pelo telefone. Precisa do painel e de cuidado com LGPD (guardar só o necessário, o dono pode apagar).
+5. **Feed iCal para o Google Agenda**: endereço secreto por negócio (e por profissional) que o Google Agenda assina. Só leitura. Quem tem o endereço vê os horários, então o endereço precisa ser longo, aleatório e trocável.
+6. **Vitrine de serviços com antes e depois**: seção na página do negócio. Precisa de foto do cliente final com autorização por escrito; em saúde e estética, conferir as regras de publicidade do conselho de cada profissão antes de usar antes e depois.
+7. **Indique um amigo**: código por cliente e contagem de quem veio. O benefício não pode estar ligado a avaliação no Google (regra do Google).
 
 ## Fora do escopo agora
 - App próprio para o cliente final: a página web basta.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { buscarCliente, type Cliente } from '../clientes'
-import { agendar as gravarAgendamento, instanteDoHorario, ocupacaoDoDia, semConflito, type Ocupacao } from '../lib/agendamentos'
+import { agendar as gravarAgendamento, equipeDoNegocio, horariosLivres, instanteDoHorario, ocupacaoDoDia, semConflito, type Ocupacao, type Profissional } from '../lib/agendamentos'
 import {
   DIAS_PADRAO,
   horaCurta,
@@ -65,15 +65,33 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const [ocupados, setOcupados] = useState<Ocupacao[]>([])
   const [enviando, setEnviando] = useState(false)
   const [erroServidor, setErroServidor] = useState<string | null>(null)
+  const [equipeBanco, setEquipeBanco] = useState<Profissional[]>([])
+  const [profId, setProfId] = useState('') // vazio = sem preferência
+  const [atendente, setAtendente] = useState<string | undefined>()
   const nomeRef = useRef<HTMLInputElement>(null)
 
   const servico = cliente.servicos[servicoIdx]
   const hora = escolha?.servico === servicoIdx ? escolha.hora : null
   const setHora = (h: string | null) => setEscolha(h ? { servico: servicoIdx, hora: h } : null)
   const dia = dias[diaIdx]
-  const horarios = dia
-    ? semConflito(horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin, dia, agora), dia, servico.duracaoMin, ocupados)
+  // quem atende: do banco quando a agenda é online; senão do JSON (a página mostra, mas não trava horário)
+  const equipe: Profissional[] = equipeBanco.length > 0
+    ? equipeBanco
+    : (cliente.profissionais ?? []).map((pr) => ({
+        id: pr.nome, nome: pr.nome, servicos: pr.servicos ?? cliente.servicos.map((s) => s.nome),
+        abre: pr.expediente?.abre, fecha: pr.expediente?.fecha, dias_semana: pr.diasSemana,
+      }))
+  const elegiveis = equipe.filter((pr) => pr.servicos.includes(servico.nome))
+  const escolhido = elegiveis.find((pr) => pr.id === profId)
+  const base = dia
+    ? horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin, dia, agora)
     : []
+  const horarios = !dia
+    ? []
+    : equipe.length > 0
+      ? horariosLivres(base, dia, servico.duracaoMin, cliente.agendaOnline ? ocupados : [], escolhido ? [escolhido] : elegiveis,
+          { abre: cliente.expediente.abre, fecha: cliente.expediente.fecha, dias: diasSemana })
+      : semConflito(base, dia, servico.duracaoMin, ocupados)
   const rotulo = dia ? rotuloDia(dia, agora) : ''
 
   // com agenda online, busca no banco o que já está ocupado no dia escolhido
@@ -84,6 +102,13 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
     ocupacaoDoDia(cliente.slug, dia).then((o) => { if (ativo) setOcupados(o) })
     return () => { ativo = false }
   }, [cliente.agendaOnline, cliente.slug, dia, recarga])
+
+  useEffect(() => {
+    if (!cliente.agendaOnline) return
+    let ativo = true
+    equipeDoNegocio(cliente.slug).then((e) => { if (ativo) setEquipeBanco(e) })
+    return () => { ativo = false }
+  }, [cliente.agendaOnline, cliente.slug])
 
   function escolherHora(h: string, deVerdade: boolean) {
     setHora(h)
@@ -101,22 +126,27 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
     if (!telefoneValido(telefone)) novos.telefone = 'Confira o número: DDD e celular, como (47) 99999-1234.'
     setErros(novos)
     if (Object.keys(novos).length || !hora) return
+    // quem vai atender: o escolhido ou, com agenda online e "sem preferência", quem o servidor sorteou
+    let quem = escolhido?.nome
     if (cliente.agendaOnline) {
       setEnviando(true)
       setErroServidor(null)
       const r = await gravarAgendamento({
         slug: cliente.slug, servico: servico.nome, inicio: instanteDoHorario(dia, hora),
+        profissionalId: equipeBanco.length > 0 ? escolhido?.id : null,
         nome: nome.trim(), telefone, aceitaWhatsapp: aceita,
       })
       setEnviando(false)
       setRecarga((n) => n + 1)
       if (!r.ok) {
         setErroServidor(r.texto)
-        if (r.codigo === 'horario_ocupado' || r.codigo === 'horario_passado') setHora(null)
+        if (['horario_ocupado', 'horario_passado', 'horario_bloqueado', 'fora_do_expediente'].includes(r.codigo)) setHora(null)
         return
       }
+      quem = r.profissional ?? quem
     }
-    const texto = mensagemAgendamento({ nome: nome.trim(), telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita })
+    setAtendente(quem)
+    const texto = mensagemAgendamento({ nome: nome.trim(), telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita, profissional: quem })
     window.open(linkWhats(cliente, texto), '_blank', 'noopener')
     setEnviado(true)
   }
@@ -127,8 +157,8 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
         <div className="agenda-feito" role="status">
           <span className="feito-icone"><Icone nome="ok" /></span>
           <h2>{cliente.agendaOnline ? 'Horário reservado' : 'Pedido enviado'}</h2>
-          <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}. A {cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.</p>
-          <p className="suave">Se o WhatsApp não abriu, <a href={linkWhats(cliente, mensagemAgendamento({ nome, telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita }))} target="_blank" rel="noreferrer">toque aqui</a>.</p>
+          <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}{atendente ? ` com ${atendente}` : ''}. A {cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.</p>
+          <p className="suave">Se o WhatsApp não abriu, <a href={linkWhats(cliente, mensagemAgendamento({ nome, telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita, profissional: atendente }))} target="_blank" rel="noreferrer">toque aqui</a>.</p>
           <button type="button" className="botao-texto" onClick={() => { setEnviado(false); setHora(null) }}>Agendar outro horário</button>
         </div>
       </div>
@@ -147,6 +177,20 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
           ))}
         </select>
       </label>
+
+      {elegiveis.length > 1 && (
+        <fieldset className="campo">
+          <legend className="rotulo">Profissional</legend>
+          <div className="dias">
+            {[{ id: '', nome: 'Sem preferência' }, ...elegiveis].map((pr) => (
+              <button key={pr.id || 'qualquer'} type="button" className="prof" aria-pressed={pr.id === (escolhido?.id ?? '')}
+                onClick={() => { setProfId(pr.id); setHora(null) }}>
+                <span>{pr.nome}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <fieldset className="campo">
         <legend className="rotulo">Dia</legend>

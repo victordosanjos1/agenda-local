@@ -121,9 +121,11 @@ export function mensagemAgendamento(p: {
   dia: string
   hora: string
   aceitaWhatsapp: boolean
+  /** Nome de quem foi escolhido (ou de quem vai atender, se o sistema escolheu). */
+  profissional?: string
 }): string {
   const linhas = [
-    `Olá! Quero agendar ${p.servico} ${p.dia === 'Hoje' || p.dia === 'Amanhã' ? p.dia.toLowerCase() : `na ${p.dia}`} às ${p.hora}.`,
+    `Olá! Quero agendar ${p.servico} ${p.dia === 'Hoje' || p.dia === 'Amanhã' ? p.dia.toLowerCase() : `na ${p.dia}`} às ${p.hora}${p.profissional ? ` com ${p.profissional}` : ''}.`,
     `Nome: ${p.nome}`,
     `WhatsApp: ${p.telefone}`,
   ]

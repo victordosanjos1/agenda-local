@@ -6,6 +6,15 @@ export type Servico = {
   descricao?: string
 }
 
+export type ProfissionalDoCliente = {
+  nome: string
+  /** Nomes dos serviços que faz. Vazio = todos. */
+  servicos?: string[]
+  /** Horário e dias próprios. Vazio = os do negócio. */
+  expediente?: { abre: string; fecha: string }
+  diasSemana?: number[]
+}
+
 export type Cliente = {
   slug: string
   nome: string
@@ -29,6 +38,8 @@ export type Cliente = {
   /** Dias abertos, 0 = domingo ... 6 = sábado. Padrão: segunda a sábado. */
   diasSemana?: number[]
   servicos: Servico[]
+  /** Quem atende. O cliente escolhe o profissional quando há mais de um. Vazio = negócio de uma pessoa. */
+  profissionais?: ProfissionalDoCliente[]
   /** Grava o agendamento no Supabase e esconde horários ocupados. Só com o negócio já cadastrado no banco (scripts/sincronizar-cliente.mjs). Demos de leads ficam sem isto. */
   agendaOnline?: boolean
   corPrimaria: string

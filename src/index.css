@@ -140,12 +140,13 @@ input[aria-invalid="true"] { border-color: var(--erro); }
 .erro { color: var(--erro); font-size: 0.875rem; font-weight: 600; }
 
 .dias { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; margin: 0 -2px; scrollbar-width: thin; }
-.dia {
+.dia, .prof {
   flex: 0 0 auto; scroll-snap-align: start; min-width: 76px; min-height: 56px; padding: 6px 12px;
   display: grid; place-items: center; gap: 0; border-radius: 12px; cursor: pointer;
   border: 1px solid var(--linha); background: var(--superficie);
   font-weight: 700; font-size: 0.9375rem; line-height: 1.2;
 }
+.prof { min-width: 88px; }
 .dia small { font-weight: 500; font-size: 0.75rem; color: var(--suave); }
 .horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 .horario {
@@ -153,8 +154,8 @@ input[aria-invalid="true"] { border-color: var(--erro); }
   border: 1px solid var(--linha); background: var(--superficie);
   font-weight: 700; font-variant-numeric: tabular-nums;
 }
-.dia:hover, .horario:hover { border-color: var(--marca); }
-.dia[aria-pressed="true"], .horario[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto); border-color: var(--marca); }
+.dia:hover, .prof:hover, .horario:hover { border-color: var(--marca); }
+.dia[aria-pressed="true"], .prof[aria-pressed="true"], .horario[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto); border-color: var(--marca); }
 .dia[aria-pressed="true"] small { color: inherit; opacity: 0.85; }
 .vazio { color: var(--suave); font-size: 0.9375rem; padding: 12px 14px; border-radius: 12px; background: var(--marca-suave); }
 
@@ -270,6 +271,6 @@ main h2 { font-size: clamp(1.625rem, 4.5vw, 2.25rem); letter-spacing: -0.025em; 
 .agenda-feito > * { animation: aparecer 0.5s var(--sair) both; }
 .agenda-feito > :nth-child(2) { animation-delay: 0.1s; } .agenda-feito > :nth-child(3) { animation-delay: 0.16s; } .agenda-feito > :nth-child(4) { animation-delay: 0.22s; }
 @keyframes aparecer { from { opacity: 0; translate: 0 10px; } }
-.horario[aria-pressed="true"], .dia[aria-pressed="true"] { animation: escolhido 0.35s var(--sair); }
+.horario[aria-pressed="true"], .dia[aria-pressed="true"], .prof[aria-pressed="true"] { animation: escolhido 0.35s var(--sair); }
 @keyframes escolhido { 40% { scale: 1.06; } }
 @media (prefers-reduced-motion: reduce) { .feito-icone svg path { stroke-dashoffset: 0; } }

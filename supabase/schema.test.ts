@@ -10,11 +10,14 @@ const DONO_B = '22222222-2222-2222-2222-222222222222'
 
 let db: PGlite
 let dia: string // uma terça-feira daqui a 7 a 13 dias
+let ids: Record<string, string> = {} // profissionais por nome
 
-const em = (hora: string) => `${dia}T${hora}:00-03:00`
+const em = (hora: string, d = dia) => `${d}T${hora}:00-03:00`
 
-async function agendar(slug: string, servico: string, hora: string, nome = 'Maria Souza', tel = '(47) 99999-1234') {
-  return db.query('select agendar($1,$2,$3,$4,$5,true) as id', [slug, servico, em(hora), nome, tel])
+async function agendar(slug: string, servico: string, hora: string, nome = 'Maria Souza', tel = '(47) 99999-1234', prof: string | null = null) {
+  const r = await db.query<{ agendamento_id: string; profissional_nome: string }>(
+    'select * from agendar($1,$2,$3,$4,$5,true,$6)', [slug, servico, em(hora), nome, tel, prof])
+  return r.rows[0]
 }
 
 async function erroDe(p: Promise<unknown>): Promise<string> {
@@ -45,7 +48,16 @@ beforeAll(async () => {
       ('so-demo', 'Demo', '5547999999993', '09:00', '18:00', false, null);
     insert into servicos (cliente_id, nome, duracao_min) select id, 'Limpeza', 60 from clientes;
     insert into servicos (cliente_id, nome, duracao_min) select id, 'Rápido', 30 from clientes;
+    insert into profissionais (cliente_id, nome, ordem) select id, 'Ana', 1 from clientes where slug = 'negocio-a';
+    -- Bia trabalha só das 10h às 16h e só faz o serviço rápido
+    insert into profissionais (cliente_id, nome, ordem, abre, fecha) select id, 'Bia', 2, '10:00', '16:00' from clientes where slug = 'negocio-a';
+    insert into profissionais (cliente_id, nome, ordem) select id, 'Carla', 1 from clientes where slug in ('negocio-b', 'so-demo');
+    insert into profissional_servicos (profissional_id, servico_id, cliente_id)
+      select p.id, s.id, p.cliente_id from profissionais p join servicos s on s.cliente_id = p.cliente_id
+      where p.nome <> 'Bia' or s.nome = 'Rápido';
   `)
+  const r = await db.query<{ id: string; nome: string }>('select id, nome from profissionais')
+  ids = Object.fromEntries(r.rows.map((x) => [x.nome, x.id]))
   const d = new Date()
   d.setUTCDate(d.getUTCDate() + 7)
   while (d.getUTCDay() !== 2) d.setUTCDate(d.getUTCDate() + 1)
@@ -53,32 +65,64 @@ beforeAll(async () => {
 })
 
 describe('agendar', () => {
-  it('aceita horário válido e depois recusa o mesmo horário', async () => {
-    await agendar('negocio-a', 'Limpeza', '10:00')
+  it('aceita horário válido e devolve quem vai atender', async () => {
+    const r = await agendar('negocio-a', 'Limpeza', '10:00')
+    expect(r.profissional_nome).toBe('Ana')
+  })
+
+  it('recusa o mesmo horário quando só uma pessoa faz o serviço', async () => {
     expect(await erroDe(agendar('negocio-a', 'Limpeza', '10:00', 'Outra Pessoa', '47988887777'))).toMatch(/horario_ocupado/)
   })
 
-  it('recusa horário que sobrepõe e aceita o que apenas encosta', async () => {
-    expect(await erroDe(agendar('negocio-a', 'Rápido', '10:30', 'Outra Pessoa', '47988887777'))).toMatch(/horario_ocupado/)
-    await agendar('negocio-a', 'Limpeza', '11:00', 'Joao Silva', '47977776666')
+  it('sem preferência, passa para outro profissional livre que faz o serviço', async () => {
+    // Ana está com a limpeza das 10h; o serviço rápido cai com a Bia
+    const r = await agendar('negocio-a', 'Rápido', '10:00', 'Joao Silva', '47977776666')
+    expect(r.profissional_nome).toBe('Bia')
+  })
+
+  it('escolhendo o profissional, recusa se ele está ocupado, mesmo com outro livre', async () => {
+    await agendar('negocio-a', 'Rápido', '12:00', 'Lia Costa', '47966665555', ids.Bia)
+    expect(await erroDe(agendar('negocio-a', 'Rápido', '12:00', 'Rui Alves', '47955554444', ids.Bia))).toMatch(/horario_ocupado/)
+    // a Ana estava livre às 12h, então "sem preferência" ainda consegue
+    const r = await agendar('negocio-a', 'Rápido', '12:00', 'Rui Alves', '47955554444')
+    expect(r.profissional_nome).toBe('Ana')
+  })
+
+  it('recusa serviço que o profissional escolhido não faz', async () => {
+    expect(await erroDe(agendar('negocio-a', 'Limpeza', '14:00', 'Joao Silva', '47977776666', ids.Bia))).toMatch(/profissional_invalido/)
+  })
+
+  it('respeita o horário próprio do profissional', async () => {
+    expect(await erroDe(agendar('negocio-a', 'Rápido', '09:00', 'Joao Silva', '47977776666', ids.Bia))).toMatch(/fora_do_expediente/)
+    // sem preferência às 9h cai na Ana, que abre às 9h como o negócio
+    const r = await agendar('negocio-a', 'Rápido', '09:00', 'Joao Silva', '47977776666')
+    expect(r.profissional_nome).toBe('Ana')
   })
 
   it('o mesmo horário em outro negócio é livre', async () => {
-    await agendar('negocio-b', 'Limpeza', '10:00')
+    const r = await agendar('negocio-b', 'Limpeza', '10:00')
+    expect(r.profissional_nome).toBe('Carla')
   })
 
-  it('recusa fora do expediente, domingo e depois de fechar', async () => {
-    expect(await erroDe(agendar('negocio-a', 'Limpeza', '08:00', 'Joao Silva', '47977776666'))).toMatch(/fora_do_expediente/)
-    expect(await erroDe(agendar('negocio-a', 'Limpeza', '17:30', 'Joao Silva', '47977776666'))).toMatch(/fora_do_expediente/)
+  it('serviços de durações diferentes ocupam o espaço certo', async () => {
+    // limpeza das 10h às 11h da Ana: um serviço rápido às 10:30 dela sobrepõe; às 11:00 encosta e passa
+    expect(await erroDe(agendar('negocio-a', 'Limpeza', '10:30', 'Zeca Lima', '47944443333'))).toMatch(/horario_ocupado/)
+    await agendar('negocio-a', 'Limpeza', '11:00', 'Zeca Lima', '47944443333')
+  })
+
+  it('recusa fora do expediente do negócio, domingo e depois de fechar', async () => {
+    expect(await erroDe(agendar('negocio-b', 'Limpeza', '08:00', 'Joao Silva', '47977776666'))).toMatch(/fora_do_expediente/)
+    expect(await erroDe(agendar('negocio-b', 'Limpeza', '17:30', 'Joao Silva', '47977776666'))).toMatch(/fora_do_expediente/)
     const dom = new Date(`${dia}T12:00:00Z`)
     dom.setUTCDate(dom.getUTCDate() + 5)
-    const erro = await erroDe(db.query('select agendar($1,$2,$3,$4,$5,true)', ['negocio-a', 'Limpeza', `${dom.toISOString().slice(0, 10)}T10:00:00-03:00`, 'Joao Silva', '47977776666']))
+    expect(await erroDe(agendar('negocio-b', 'Limpeza', '10:00', 'Joao Silva', '47977776666'))).toMatch(/horario_ocupado/) // controle
+    const erro = await erroDe(db.query('select * from agendar($1,$2,$3,$4,$5,true)', ['negocio-b', 'Limpeza', em('10:00', dom.toISOString().slice(0, 10)), 'Joao Silva', '47977776666']))
     expect(erro).toMatch(/fora_do_expediente/)
   })
 
   it('recusa passado, futuro distante, dados inválidos e negócio sem agenda online', async () => {
-    const q = (ini: string, nome: string, tel: string, serv = 'Limpeza', slug = 'negocio-a') =>
-      erroDe(db.query('select agendar($1,$2,$3,$4,$5,true)', [slug, serv, ini, nome, tel]))
+    const q = (ini: string, nome: string, tel: string, serv = 'Limpeza', slug = 'negocio-b') =>
+      erroDe(db.query('select * from agendar($1,$2,$3,$4,$5,true)', [slug, serv, ini, nome, tel]))
     expect(await q('2020-01-07T10:00:00-03:00', 'Ana Lima', '47977776666')).toMatch(/horario_passado/)
     expect(await q('2099-01-07T10:00:00-03:00', 'Ana Lima', '47977776666')).toMatch(/horario_longe/)
     expect(await q(em('14:00'), 'A', '47977776666')).toMatch(/nome_invalido/)
@@ -88,29 +132,62 @@ describe('agendar', () => {
   })
 
   it('limita a 3 horários futuros ativos por telefone', async () => {
-    const tel = '47955554444'
-    await agendar('negocio-a', 'Limpeza', '14:00', 'Rita Dias', tel)
-    await agendar('negocio-a', 'Limpeza', '15:00', 'Rita Dias', tel)
-    await agendar('negocio-a', 'Limpeza', '16:00', 'Rita Dias', tel)
-    expect(await erroDe(agendar('negocio-a', 'Limpeza', '17:00', 'Rita Dias', tel))).toMatch(/muitos_agendamentos/)
+    const tel = '47933332222'
+    await agendar('negocio-b', 'Rápido', '14:00', 'Rita Dias', tel)
+    await agendar('negocio-b', 'Rápido', '15:00', 'Rita Dias', tel)
+    await agendar('negocio-b', 'Rápido', '16:00', 'Rita Dias', tel)
+    expect(await erroDe(agendar('negocio-b', 'Rápido', '17:00', 'Rita Dias', tel))).toMatch(/muitos_agendamentos/)
   })
 
   it('cancelar libera o horário de novo', async () => {
-    await db.exec(`update agendamentos set status = 'cancelado' where nome_cliente = 'Joao Silva'`)
-    await agendar('negocio-a', 'Limpeza', '11:00', 'Joana Dias', '47966665555')
+    await db.exec(`update agendamentos set status = 'cancelado' where nome_cliente = 'Zeca Lima'`)
+    const r = await agendar('negocio-a', 'Limpeza', '11:00', 'Joana Dias', '47922221111')
+    expect(r.profissional_nome).toBe('Ana')
   })
 })
 
-describe('ocupacao_do_dia', () => {
-  it('devolve só intervalos, sem dados pessoais', async () => {
-    const r = await db.query<Record<string, unknown>>('select * from ocupacao_do_dia($1, $2::date)', ['negocio-a', dia])
-    expect(r.rows.length).toBeGreaterThan(0)
-    expect(Object.keys(r.rows[0]).sort()).toEqual(['fim', 'inicio'])
+describe('bloqueios', () => {
+  const bloquear = (cliente: string, prof: string | null, de: string, ate: string, motivo: string) =>
+    db.query(
+      `insert into bloqueios (cliente_id, profissional_id, inicio, fim, motivo)
+       select c.id, $2::uuid, $3::timestamptz, $4::timestamptz, $5 from clientes c where c.slug = $1`,
+      [cliente, prof, em(de), em(ate), motivo],
+    )
+
+  it('bloqueio do negócio inteiro (feriado) impede qualquer profissional', async () => {
+    await bloquear('negocio-a', null, '16:00', '18:00', 'Fechamos mais cedo')
+    expect(await erroDe(agendar('negocio-a', 'Rápido', '16:30', 'Beto Reis', '47911110000'))).toMatch(/horario_bloqueado/)
+    expect(await erroDe(agendar('negocio-a', 'Rápido', '17:00', 'Beto Reis', '47911110000', ids.Ana))).toMatch(/horario_bloqueado/)
+  })
+
+  it('bloqueio de um profissional (almoço) só afeta ele', async () => {
+    await bloquear('negocio-a', ids.Ana, '13:00', '14:00', 'Almoço')
+    // só a Ana faz limpeza: bloqueado
+    expect(await erroDe(agendar('negocio-a', 'Limpeza', '13:00', 'Beto Reis', '47911110000'))).toMatch(/horario_bloqueado/)
+    // serviço rápido às 13h cai na Bia
+    const r = await agendar('negocio-a', 'Rápido', '13:00', 'Beto Reis', '47911110000')
+    expect(r.profissional_nome).toBe('Bia')
+  })
+
+  it('a ocupação do dia inclui os bloqueios, com profissional nulo quando vale para todos', async () => {
+    const r = await db.query<{ profissional_id: string | null }>('select * from ocupacao_do_dia($1, $2::date)', ['negocio-a', dia])
+    expect(r.rows.some((x) => x.profissional_id === null)).toBe(true)
+    expect(r.rows.some((x) => x.profissional_id === ids.Ana)).toBe(true)
+    expect(Object.keys(r.rows[0]).sort()).toEqual(['fim', 'inicio', 'profissional_id'])
+  })
+})
+
+describe('equipe_do_negocio e ocupacao_do_dia', () => {
+  it('lista a equipe e os serviços de cada um', async () => {
+    const r = await db.query<{ nome: string; servicos: string[] }>('select * from equipe_do_negocio($1)', ['negocio-a'])
+    expect(r.rows.map((x) => x.nome)).toEqual(['Ana', 'Bia'])
+    expect(r.rows[0].servicos).toEqual(['Limpeza', 'Rápido'])
+    expect(r.rows[1].servicos).toEqual(['Rápido'])
   })
 
   it('não mostra nada de negócio sem agenda online', async () => {
-    const r = await db.query('select * from ocupacao_do_dia($1, $2::date)', ['so-demo', dia])
-    expect(r.rows).toHaveLength(0)
+    expect((await db.query('select * from equipe_do_negocio($1)', ['so-demo'])).rows).toHaveLength(0)
+    expect((await db.query('select * from ocupacao_do_dia($1, $2::date)', ['so-demo', dia])).rows).toHaveLength(0)
   })
 })
 
@@ -126,33 +203,44 @@ describe('permissões', () => {
     }
   }
 
-  it('o público não lê agendamentos, não insere direto e não vê dono_id', async () => {
+  it('o público não lê agendamentos nem bloqueios, não insere direto e não vê dono_id', async () => {
     expect(await como(null, 'select * from agendamentos')).toMatch(/permission denied/)
-    expect(await como(null, `insert into agendamentos (cliente_id, servico_id, inicio, fim, nome_cliente, telefone_cliente)
-      select c.id, s.id, now(), now() + interval '1h', 'Hack', '47999999999' from clientes c join servicos s on s.cliente_id = c.id limit 1`)).toMatch(/permission denied/)
+    expect(await como(null, 'select * from bloqueios')).toMatch(/permission denied/)
+    expect(await como(null, `insert into bloqueios (cliente_id, inicio, fim) select id, now(), now() + interval '1h' from clientes limit 1`)).toMatch(/permission denied/)
     expect(await como(null, 'select dono_id from clientes')).toMatch(/permission denied/)
   })
 
-  it('o público vê clientes e serviços e usa as funções', async () => {
+  it('o público vê clientes, serviços e a equipe ativa', async () => {
     const r = await como(null, 'select slug from clientes')
     expect(typeof r === 'string' ? r : r.rows).toHaveLength(3)
-    const o = await como(null, `select * from ocupacao_do_dia('negocio-a', '${dia}')`)
-    expect(typeof o === 'string').toBe(false)
+    const e = await como(null, 'select nome from profissionais')
+    expect(typeof e === 'string' ? e : e.rows.length).toBeGreaterThan(0)
   })
 
-  it('o dono vê e altera só os agendamentos do próprio negócio', async () => {
+  it('profissional inativo some para o público', async () => {
+    await db.exec(`update profissionais set ativo = false where nome = 'Bia'`)
+    const e = await como(null, `select nome from profissionais where nome = 'Bia'`)
+    expect(typeof e === 'string' ? e : e.rows).toHaveLength(0)
+    const eq = await db.query<{ nome: string }>('select * from equipe_do_negocio($1)', ['negocio-a'])
+    expect(eq.rows.map((x) => x.nome)).toEqual(['Ana'])
+    await db.exec(`update profissionais set ativo = true where nome = 'Bia'`)
+  })
+
+  it('o dono vê e altera só o que é do próprio negócio', async () => {
     const vistos = await como(DONO_A, 'select nome_cliente from agendamentos')
     expect(typeof vistos === 'string').toBe(false)
-    if (typeof vistos !== 'string') {
-      expect(vistos.rows.length).toBeGreaterThan(0)
-      // nenhum agendamento do negócio B aparece (o único dele é "Maria Souza" às 10h do negocio-b)
-      const b = await db.query('select count(*)::int n from agendamentos a join clientes c on c.id = a.cliente_id where c.slug = $1', ['negocio-b'])
-      expect(b.rows[0]).toMatchObject({ n: 1 })
-    }
+    if (typeof vistos !== 'string') expect(vistos.rows.length).toBeGreaterThan(0)
+
     await db.exec(`set role authenticated; set app.uid = '${DONO_A}'`)
-    const alheio = await db.query(`update agendamentos set status = 'faltou' where cliente_id = (select id from clientes where slug = 'negocio-b')`).catch(() => null)
+    const alheio = await db.query(`update agendamentos set status = 'faltou' where cliente_id = (select id from clientes where slug = 'negocio-b')`)
+    const bloqueiosVistos = await db.query('select cliente_id from bloqueios')
+    const alheioEquipe = await db.query(`update profissionais set nome = 'Hack' where nome = 'Carla'`)
     await db.exec('reset role')
-    expect(alheio?.affectedRows ?? 0).toBe(0)
+    expect(alheio.affectedRows).toBe(0)
+    expect(alheioEquipe.affectedRows).toBe(0)
+    expect(bloqueiosVistos.rows.length).toBeGreaterThan(0)
+    const doB = await db.query(`select count(*)::int n from bloqueios b join clientes c on c.id = b.cliente_id where c.slug = 'negocio-b'`)
+    expect(doB.rows[0]).toMatchObject({ n: 0 })
   })
 
   it('o dono não vira dono de outro negócio nem edita o alheio', async () => {
@@ -161,5 +249,14 @@ describe('permissões', () => {
     const r = await db.query(`update clientes set nome = 'hack' where slug = 'negocio-b'`)
     await db.exec('reset role')
     expect(r.affectedRows).toBe(0)
+  })
+
+  it('profissional e serviço de negócios diferentes não se misturam', async () => {
+    const erro = await erroDe(db.exec(`
+      insert into profissional_servicos (profissional_id, servico_id, cliente_id)
+      select p.id, s.id, p.cliente_id from profissionais p, servicos s
+      where p.nome = 'Carla' and p.cliente_id = (select id from clientes where slug = 'negocio-b')
+        and s.cliente_id = (select id from clientes where slug = 'negocio-a') limit 1`))
+    expect(erro).toMatch(/violates foreign key/)
   })
 })

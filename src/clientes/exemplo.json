@@ -10,14 +10,62 @@
   "whatsapp": "5547900000000",
   "notaGoogle": 4.9,
   "avaliacoes": 120,
-  "expediente": { "abre": "09:00", "fecha": "18:00" },
-  "diasSemana": [1, 2, 3, 4, 5, 6],
+  "expediente": {
+    "abre": "09:00",
+    "fecha": "18:00"
+  },
+  "diasSemana": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
   "servicos": [
-    { "nome": "Limpeza de pele", "duracaoMin": 60, "descricao": "Higienização profunda, extração e hidratação." },
-    { "nome": "Drenagem linfática", "duracaoMin": 60, "descricao": "Massagem com movimentos leves e ritmados." },
-    { "nome": "Massagem relaxante", "duracaoMin": 60, "descricao": "Para aliviar a tensão do dia a dia." },
-    { "nome": "Design de sobrancelhas", "duracaoMin": 30, "descricao": "Desenho e acabamento conforme o seu rosto." }
+    {
+      "nome": "Limpeza de pele",
+      "duracaoMin": 60,
+      "descricao": "Higienização profunda, extração e hidratação."
+    },
+    {
+      "nome": "Drenagem linfática",
+      "duracaoMin": 60,
+      "descricao": "Massagem com movimentos leves e ritmados."
+    },
+    {
+      "nome": "Massagem relaxante",
+      "duracaoMin": 60,
+      "descricao": "Para aliviar a tensão do dia a dia."
+    },
+    {
+      "nome": "Design de sobrancelhas",
+      "duracaoMin": 30,
+      "descricao": "Desenho e acabamento conforme o seu rosto."
+    }
   ],
   "corPrimaria": "#7a5a4d",
-  "fotos": { "topo": "/fotos/limpeza-de-pele.jpg", "topoPequena": "/fotos/limpeza-de-pele-800.jpg", "ambiente": "/fotos/atendimento-facial.jpg", "ambientePequena": "/fotos/atendimento-facial-800.jpg", "ilustrativas": true }
+  "fotos": {
+    "topo": "/fotos/limpeza-de-pele.jpg",
+    "topoPequena": "/fotos/limpeza-de-pele-800.jpg",
+    "ambiente": "/fotos/atendimento-facial.jpg",
+    "ambientePequena": "/fotos/atendimento-facial-800.jpg",
+    "ilustrativas": true
+  },
+  "profissionais": [
+    {
+      "nome": "Fernanda"
+    },
+    {
+      "nome": "Camila",
+      "servicos": [
+        "Limpeza de pele",
+        "Design de sobrancelhas"
+      ],
+      "expediente": {
+        "abre": "10:00",
+        "fecha": "17:00"
+      }
+    }
+  ]
 }

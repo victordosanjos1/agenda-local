@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chaveDoDia, instanteDoHorario, mensagemDoErro, semConflito } from './agendamentos'
+import { chaveDoDia, horariosLivres, instanteDoHorario, mensagemDoErro, semConflito, type Profissional } from './agendamentos'
 
 // terça, 2 de dezembro de 2025
 const dia = new Date(2025, 11, 2)
@@ -60,5 +60,44 @@ describe('mensagemDoErro', () => {
 
   it('aceita valor que não é objeto', () => {
     expect(mensagemDoErro(null).codigo).toBe('desconhecido')
+  })
+})
+
+describe('horariosLivres (vários profissionais)', () => {
+  const negocio = { abre: '09:00', fecha: '18:00', dias: [1, 2, 3, 4, 5, 6] }
+  const ana: Profissional = { id: 'ana', nome: 'Ana', servicos: ['Corte'] }
+  const bia: Profissional = { id: 'bia', nome: 'Bia', servicos: ['Corte'], abre: '10:00', fecha: '16:00' }
+  const horarios = ['09:00', '10:00', '11:00', '15:30', '16:00']
+  const ocupa = (id: string | null, ini: string, fim: string) => ({
+    profissional_id: id,
+    inicio: instanteDoHorario(dia, ini).toISOString(),
+    fim: instanteDoHorario(dia, fim).toISOString(),
+  })
+
+  it('com um profissional, é a agenda dele', () => {
+    expect(horariosLivres(horarios, dia, 60, [ocupa('ana', '10:00', '11:00')], [ana], negocio)).toEqual(['09:00', '11:00', '15:30', '16:00'])
+  })
+
+  it('sem preferência, o horário aparece se pelo menos um estiver livre', () => {
+    expect(horariosLivres(horarios, dia, 60, [ocupa('ana', '10:00', '11:00')], [ana, bia], negocio)).toContain('10:00')
+    expect(horariosLivres(horarios, dia, 60, [ocupa('ana', '10:00', '11:00'), ocupa('bia', '10:00', '11:00')], [ana, bia], negocio)).not.toContain('10:00')
+  })
+
+  it('respeita o horário próprio do profissional', () => {
+    expect(horariosLivres(horarios, dia, 60, [], [bia], negocio)).toEqual(['10:00', '11:00'])
+    expect(horariosLivres(horarios, dia, 60, [], [ana, bia], negocio)).toEqual(horarios)
+  })
+
+  it('o dia de folga do profissional não tem horário dele', () => {
+    const soSegunda: Profissional = { ...ana, id: 'x', dias_semana: [1] } // o dia testado é terça
+    expect(horariosLivres(horarios, dia, 60, [], [soSegunda], negocio)).toEqual([])
+  })
+
+  it('bloqueio do negócio inteiro (sem profissional) tira o horário de todos', () => {
+    expect(horariosLivres(horarios, dia, 60, [ocupa(null, '10:00', '12:00')], [ana, bia], negocio)).toEqual(['09:00', '15:30', '16:00'])
+  })
+
+  it('escolher um profissional ignora o atendimento dos outros', () => {
+    expect(horariosLivres(['10:00'], dia, 60, [ocupa('ana', '10:00', '11:00')], [bia], negocio)).toEqual(['10:00'])
   })
 })

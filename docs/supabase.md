@@ -25,7 +25,15 @@ SUPABASE_SERVICE_ROLE_KEY=<chave service_role / secret>
 - `SUPABASE_SERVICE_ROLE_KEY` só no `.env.local` e só para o script abaixo. **Nunca** na Vercel do site, nunca com prefixo `VITE_`.
 
 ## 4. Cadastrar o negócio e ligar a agenda
-1. No JSON do cliente (`src/clientes/<slug>.json`), coloque `"agendaOnline": true`.
+1. No JSON do cliente (`src/clientes/<slug>.json`), coloque `"agendaOnline": true`. Se houver mais de uma pessoa
+   atendendo, liste a equipe (sem a lista, vira uma pessoa só, com o nome do negócio):
+   ```json
+   "profissionais": [
+     { "nome": "Fernanda" },
+     { "nome": "Camila", "servicos": ["Limpeza de pele"], "expediente": { "abre": "10:00", "fecha": "17:00" }, "diasSemana": [2, 4, 6] }
+   ]
+   ```
+   Sem `servicos` a pessoa faz todos; sem `expediente` e `diasSemana`, vale o do negócio.
 2. `node --env-file=.env.local scripts/sincronizar-cliente.mjs <slug>`
 3. Faça o deploy. A página `/<slug>` passa a esconder horários ocupados e gravar o agendamento antes de abrir o WhatsApp.
 
@@ -33,10 +41,15 @@ Mantenha `agendaOnline` desligado em `exemplo` (a demo automática da página de
 e nas demos de leads.
 
 ## Como funciona
-- O público **não lê nem insere** em `agendamentos`. Só chama duas funções:
-  - `ocupacao_do_dia(slug, dia)`: devolve intervalos ocupados, sem nome nem telefone.
-  - `agendar(...)`: valida no servidor (expediente, dia da semana, passado, serviço, nome, telefone, no máximo 3 horários
-    futuros por telefone) e grava. Sobreposição é barrada pelo próprio banco (`sem_sobreposicao`).
+- O público **não lê nem insere** em `agendamentos` nem em `bloqueios`. Só chama funções:
+  - `equipe_do_negocio(slug)`: quem atende, os serviços de cada um e o horário próprio, se tiver.
+  - `ocupacao_do_dia(slug, dia)`: intervalos ocupados por profissional (atendimentos e bloqueios), sem nome nem telefone.
+  - `agendar(...)`: valida no servidor (expediente do negócio e do profissional, dia da semana, passado, serviço, nome,
+    telefone, bloqueios, no máximo 3 horários futuros por telefone) e grava. Sem profissional escolhido ("sem
+    preferência"), pega o primeiro livre que faz o serviço. Sobreposição do mesmo profissional é barrada pelo próprio
+    banco (`sem_sobreposicao`); profissionais diferentes podem atender ao mesmo tempo.
+- Bloqueio (folga, almoço, feriado, férias) fica em `bloqueios`: sem profissional vale para o negócio inteiro. Por enquanto
+  só se cria pelo painel do Supabase (Table Editor); a tela do dono vem com o painel.
 - Horários são interpretados na hora de Brasília (-03:00).
 - O dono (usuário em `auth.users`, ligado por `clientes.dono_id`) lê e altera só os agendamentos do próprio negócio.
   O painel do dono é a próxima etapa.
@@ -45,3 +58,4 @@ e nas demos de leads.
 - Sem captcha: a trava contra spam é por telefone, e alguém pode usar telefones diferentes. Se aparecer abuso, ligar o
   captcha do Supabase Auth ou mover o `agendar` para uma função com limite por IP.
 - O `aceita_whatsapp` guarda o consentimento, mas o lembrete ainda não existe.
+- Bloquear um horário que já tem cliente marcado não cancela o atendimento: o painel do dono vai avisar o conflito.

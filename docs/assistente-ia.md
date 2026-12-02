@@ -32,6 +32,12 @@ Não divulgar como pronto até rodar para um cliente de verdade. Depende da agen
 - Ligar `agendamentos` à conversa que o criou (`origem = 'ia'`), para o relatório (item 11).
 - Chave `pausar_ia` no negócio (item 5). Toda tabela com RLS, como as de hoje.
 
+## O que a IA usa da agenda (já pronto no banco)
+- Duração por serviço (`servicos.duracao_min`): define quanto espaço o atendimento ocupa.
+- Profissional: `equipe_do_negocio` diz quem faz o quê; `agendar` aceita o profissional ou "sem preferência".
+- Horários livres: `ocupacao_do_dia` (atendimentos e bloqueios por profissional) + a mesma regra de `horariosLivres`
+  do site. A IA só confirma depois que `agendar` responde sem erro, e usa o nome de quem a função devolve.
+
 ## Regras do WhatsApp para conferir na Meta antes de vender
 - Só pela API oficial (Cloud API). Um número por negócio; confirmar se a "coexistência" com o WhatsApp do celular vale no Brasil.
 - Resposta livre só dentro de 24 h depois da mensagem do cliente. Fora disso (lembrete 24h, resumo da manhã), mensagem modelo aprovada, com custo.
