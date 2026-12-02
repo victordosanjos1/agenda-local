@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { buscarCliente, type Cliente } from '../clientes'
+import { agendar as gravarAgendamento, instanteDoHorario, ocupacaoDoDia, semConflito, type Ocupacao } from '../lib/agendamentos'
 import {
   DIAS_PADRAO,
   horaCurta,
@@ -61,6 +62,9 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const [aceita, setAceita] = useState(false)
   const [erros, setErros] = useState<{ nome?: string; telefone?: string }>({})
   const [enviado, setEnviado] = useState(false)
+  const [ocupados, setOcupados] = useState<Ocupacao[]>([])
+  const [enviando, setEnviando] = useState(false)
+  const [erroServidor, setErroServidor] = useState<string | null>(null)
   const nomeRef = useRef<HTMLInputElement>(null)
 
   const servico = cliente.servicos[servicoIdx]
@@ -68,24 +72,50 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
   const setHora = (h: string | null) => setEscolha(h ? { servico: servicoIdx, hora: h } : null)
   const dia = dias[diaIdx]
   const horarios = dia
-    ? horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin, dia, agora)
+    ? semConflito(horariosDoDia(cliente.expediente.abre, cliente.expediente.fecha, servico.duracaoMin, dia, agora), dia, servico.duracaoMin, ocupados)
     : []
   const rotulo = dia ? rotuloDia(dia, agora) : ''
+
+  // com agenda online, busca no banco o que já está ocupado no dia escolhido
+  const [recarga, setRecarga] = useState(0)
+  useEffect(() => {
+    if (!cliente.agendaOnline || !dia) return
+    let ativo = true
+    ocupacaoDoDia(cliente.slug, dia).then((o) => { if (ativo) setOcupados(o) })
+    return () => { ativo = false }
+  }, [cliente.agendaOnline, cliente.slug, dia, recarga])
 
   function escolherHora(h: string, deVerdade: boolean) {
     setHora(h)
     setEnviado(false)
+    setErroServidor(null)
     // a demo automática da página de venda clica por script: não rouba o foco de quem está na página
     if (deVerdade) requestAnimationFrame(() => nomeRef.current?.focus({ preventScroll: true }))
   }
 
-  function enviar(e: FormEvent) {
+  async function enviar(e: FormEvent) {
     e.preventDefault()
+    if (enviando) return
     const novos: typeof erros = {}
     if (nome.trim().length < 2) novos.nome = 'Escreva seu nome para a clínica saber quem vem.'
     if (!telefoneValido(telefone)) novos.telefone = 'Confira o número: DDD e celular, como (47) 99999-1234.'
     setErros(novos)
     if (Object.keys(novos).length || !hora) return
+    if (cliente.agendaOnline) {
+      setEnviando(true)
+      setErroServidor(null)
+      const r = await gravarAgendamento({
+        slug: cliente.slug, servico: servico.nome, inicio: instanteDoHorario(dia, hora),
+        nome: nome.trim(), telefone, aceitaWhatsapp: aceita,
+      })
+      setEnviando(false)
+      setRecarga((n) => n + 1)
+      if (!r.ok) {
+        setErroServidor(r.texto)
+        if (r.codigo === 'horario_ocupado' || r.codigo === 'horario_passado') setHora(null)
+        return
+      }
+    }
     const texto = mensagemAgendamento({ nome: nome.trim(), telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita })
     window.open(linkWhats(cliente, texto), '_blank', 'noopener')
     setEnviado(true)
@@ -96,7 +126,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
       <div className="agenda" id="agendar">
         <div className="agenda-feito" role="status">
           <span className="feito-icone"><Icone nome="ok" /></span>
-          <h2>Pedido enviado</h2>
+          <h2>{cliente.agendaOnline ? 'Horário reservado' : 'Pedido enviado'}</h2>
           <p>{servico.nome}, {rotulo.toLowerCase() === 'hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo} às {hora}. A {cliente.nomeCurto ?? cliente.nome} confirma pelo WhatsApp.</p>
           <p className="suave">Se o WhatsApp não abriu, <a href={linkWhats(cliente, mensagemAgendamento({ nome, telefone, servico: servico.nome, dia: rotulo, hora, aceitaWhatsapp: aceita }))} target="_blank" rel="noreferrer">toque aqui</a>.</p>
           <button type="button" className="botao-texto" onClick={() => { setEnviado(false); setHora(null) }}>Agendar outro horário</button>
@@ -170,7 +200,8 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
             <input type="checkbox" checked={aceita} onChange={(e) => setAceita(e.target.checked)} />
             <span>Quero receber lembrete do horário e pedido de avaliação pelo WhatsApp.</span>
           </label>
-          <button type="submit" className="botao-principal">
+          {erroServidor && <p className="erro" role="alert">{erroServidor}</p>}
+          <button type="submit" className="botao-principal" disabled={enviando} aria-busy={enviando}>
             <Icone nome="whats" />
             Confirmar {servico.nome.toLowerCase()} · {rotulo === 'Hoje' || rotulo === 'Amanhã' ? rotulo.toLowerCase() : rotulo}, {hora ?? ''}
           </button>

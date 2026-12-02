@@ -18,11 +18,12 @@ Vender um pacote implantado, não um software: página + agenda online + lembret
 
 ## MVP, em ordem
 1. **Demonstração por lead** (feito): página `/<slug>` gerada de um JSON.
-2. **Agendamentos reais**: gravar no Supabase (`agendamentos`) e esconder horários ocupados.
+2. **Agendamentos reais**: gravar no Supabase (`agendamentos`) e esconder horários ocupados. (Código e testes prontos; falta criar o projeto Supabase: ver `docs/supabase.md`.)
 3. **Painel do dono**: lista do dia, cancelar, marcar falta.
 4. **Lembrete**: mensagem no WhatsApp 24h antes, via WhatsApp Cloud API com template aprovado e opt-in do cliente final.
 5. **Pedido de avaliação**: link do Google enviado após o atendimento.
 6. **Relatório mensal**: agendamentos, faltas evitadas, avaliações novas, receita estimada.
+7. **Assistente de WhatsApp com IA**: responde o cliente, confere a agenda real, marca horário e manda ao dono o resumo da manhã. Só pela API oficial; depende dos itens 2 e 4. Não divulgar antes de funcionar.
 
 ## Fora do escopo agora
 - App próprio para o cliente final: a página web basta.

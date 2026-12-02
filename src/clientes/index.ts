@@ -29,6 +29,8 @@ export type Cliente = {
   /** Dias abertos, 0 = domingo ... 6 = sábado. Padrão: segunda a sábado. */
   diasSemana?: number[]
   servicos: Servico[]
+  /** Grava o agendamento no Supabase e esconde horários ocupados. Só com o negócio já cadastrado no banco (scripts/sincronizar-cliente.mjs). Demos de leads ficam sem isto. */
+  agendaOnline?: boolean
   corPrimaria: string
   /** Caminhos em /public. `ilustrativas: true` marca que não são fotos da clínica. */
   fotos?: { topo?: string; topoPequena?: string; ambiente?: string; ambientePequena?: string; ilustrativas?: boolean }

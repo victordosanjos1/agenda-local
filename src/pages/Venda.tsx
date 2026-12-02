@@ -409,10 +409,11 @@ const hoje = [
 ]
 
 const tambem = [
+  { titulo: 'Assistente no WhatsApp', texto: 'Responde seus clientes, confere a agenda e manda o resumo do dia no seu WhatsApp. Pela API oficial.' },
+  { titulo: 'Agenda sem horário duplo', texto: 'Quando alguém marca, o horário some da agenda na hora. Ninguém marca em cima de ninguém.' },
   { titulo: 'Lembrete na véspera', texto: 'Mensagem automática pelo WhatsApp oficial, só para quem aceitou receber.' },
   { titulo: 'Pedido de avaliação no Google', texto: 'Um convite para avaliar, enviado a todos os clientes atendidos.' },
   { titulo: 'Relatório do mês', texto: 'Agendamentos, faltas e avaliações novas, com a estimativa em reais.' },
-  { titulo: 'Perfil do Google em dia', texto: 'Horário, fotos, link de agendamento e respostas às avaliações.' },
 ]
 
 const segmentos = ['Clínica de estética', 'Barbearia', 'Salão de beleza', 'Odontologia', 'Manicure', 'Fisioterapia', 'Estúdio de tatuagem', 'Design de sobrancelhas']
@@ -533,7 +534,7 @@ export default function Venda() {
                   <li key={i.titulo}><span className="check"><Check /></span><div><strong>{i.titulo}</strong><p>{i.texto}</p></div></li>
                 ))}
               </ul>
-              <p className="breve-mais">E mais: domínio próprio, link na bio do Instagram, tabela de preços e galeria de fotos.</p>
+              <p className="breve-mais">E mais: perfil do Google em dia, domínio próprio, link na bio do Instagram, tabela de preços e galeria de fotos.</p>
             </div>
           </div>
         </section>
