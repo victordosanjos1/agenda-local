@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { Link, useParams } from 'react-router'
 import { buscarCliente, type Cliente } from '../clientes'
 import { validarFicha, type FichaSaude, type RespostasFicha } from '../lib/ficha'
+import { termoServico } from '../lib/termos'
 import { agendar as gravarAgendamento, equipeDoNegocio, horariosLivres, instanteDoHorario, ocupacaoDoDia, semConflito, type Ocupacao, type Profissional } from '../lib/agendamentos'
 import {
   DIAS_PADRAO,
@@ -263,7 +264,7 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
       <h2 id="t-agendar">Agende seu horário</h2>
 
       <label className="campo">
-        <span className="rotulo">Tratamento</span>
+        <span className="rotulo">{termoServico(cliente.categoria).um}</span>
         <select value={servicoIdx} onChange={(e) => setServicoIdx(Number(e.target.value))}>
           {cliente.servicos.map((s, i) => (
             <option key={s.nome} value={i}>{s.nome} · {s.duracaoMin} min</option>
@@ -355,8 +356,8 @@ function Agendamento({ cliente, servicoIdx, setServicoIdx }: {
           </button>
           <p className="depois">
             {cliente.agendaOnline
-              ? 'Seu horário fica reservado na hora. A clínica avisa pelo WhatsApp se precisar mudar.'
-              : 'Ao confirmar, abrimos o WhatsApp com o seu pedido pronto. A clínica responde no próximo expediente.'}
+              ? `Seu horário fica reservado na hora. A ${cliente.nomeCurto ?? cliente.nome} avisa pelo WhatsApp se precisar mudar.`
+              : `Ao confirmar, abrimos o WhatsApp com o seu pedido pronto. A ${cliente.nomeCurto ?? cliente.nome} responde no próximo expediente.`}
           </p>
         </div>
       </div>
@@ -402,7 +403,7 @@ export default function Demo() {
       <header className="topo">
         <a className="marca" href="#inicio">{nomeCurto}</a>
         <nav aria-label="Seções">
-          <a href="#tratamentos">Tratamentos</a>
+          <a href="#tratamentos">{termoServico(cliente.categoria).varios}</a>
           <a href="#clinica">A clínica</a>
           <a href="#onde">Onde estamos</a>
         </nav>
@@ -432,7 +433,7 @@ export default function Demo() {
         </section>
 
         <section className="tratamentos" id="tratamentos" aria-labelledby="t-trat">
-          <h2 id="t-trat">Tratamentos</h2>
+          <h2 id="t-trat">{termoServico(cliente.categoria).varios}</h2>
           <ul>
             {cliente.servicos.map((s, i) => (
               <li key={s.nome}>
